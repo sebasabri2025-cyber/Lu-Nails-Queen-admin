@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Administración | Lu Nails Queen</title>
+  <link rel="icon" href="fotos/lu-nails-queen-logo.jpeg" type="image/jpeg" />
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <main class="admin-shell">
+    <section id="login-view" class="auth-card">
+      <img src="fotos/lu-nails-queen-logo.jpeg" alt="Lu Nails Queen" class="admin-logo" />
+      <p class="eyebrow">Panel privado</p>
+      <h1>Lu Nails Queen</h1>
+      <p class="muted">Ingresá para administrar la galería y las reseñas.</p>
+
+      <form id="login-form" class="stack">
+        <label>Email
+          <input id="login-email" type="email" autocomplete="username" required placeholder="tu@email.com" />
+        </label>
+        <label>Contraseña
+          <input id="login-password" type="password" autocomplete="current-password" required />
+        </label>
+        <button class="btn primary" type="submit">Ingresar</button>
+        <p id="login-status" class="status" role="status"></p>
+      </form>
+    </section>
+
+    <section id="admin-view" class="hidden">
+      <header class="admin-topbar">
+        <div>
+          <p class="eyebrow">Administración</p>
+          <h1>Lu Nails Queen</h1>
+        </div>
+        <div class="top-actions">
+          <a class="btn ghost" href="index.html">Ver sitio</a>
+          <button id="logout-btn" class="btn ghost" type="button">Cerrar sesión</button>
+        </div>
+      </header>
+
+      <nav class="admin-tabs" aria-label="Administración">
+        <button class="admin-tab active" data-section="gallery-section">📸 Galería</button>
+        <button class="admin-tab" data-section="reviews-section">⭐ Reseñas</button>
+        <button class="admin-tab" data-section="users-section">👤 Usuarios</button>
+      </nav>
+
+      <div id="global-status" class="status" role="status"></div>
+
+      <section id="gallery-section" class="admin-section active">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Contenido visual</p>
+            <h2>Galería</h2>
+            <p class="muted">Agregá, editá, ocultá o eliminá fotos y videos sin tocar el código.</p>
+          </div>
+          <button id="new-gallery-btn" class="btn primary" type="button">+ Nuevo contenido</button>
+        </div>
+        <div id="gallery-list" class="cards-list"></div>
+      </section>
+
+      <section id="reviews-section" class="admin-section">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Opiniones</p>
+            <h2>Reseñas de clientas</h2>
+            <p class="muted">Las reseñas nuevas quedan pendientes hasta que las apruebes.</p>
+          </div>
+        </div>
+        <div class="review-filters">
+          <button class="filter-chip active" data-review-filter="all">Todas</button>
+          <button class="filter-chip" data-review-filter="pending">Pendientes</button>
+          <button class="filter-chip" data-review-filter="approved">Publicadas</button>
+          <button class="filter-chip" data-review-filter="rejected">Rechazadas</button>
+        </div>
+        <div id="reviews-list" class="review-list"></div>
+      </section>
+
+      <section id="users-section" class="admin-section">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Accesos</p>
+            <h2>Usuarios</h2>
+            <p class="muted">Creá accesos para administración y asigná permisos.</p>
+          </div>
+        </div>
+        <form id="new-user-form" class="form-card">
+          <h3>Agregar usuario</h3>
+          <div class="form-grid">
+            <label>Nombre
+              <input id="new-user-name" required maxlength="80" placeholder="Nombre" />
+            </label>
+            <label>Email
+              <input id="new-user-email" type="email" required placeholder="usuario@email.com" />
+            </label>
+            <label>Contraseña inicial
+              <input id="new-user-password" type="password" required minlength="8" placeholder="Mínimo 8 caracteres" />
+            </label>
+          </div>
+          <button class="btn primary" type="submit">Crear usuario</button>
+          <p id="user-create-status" class="status"></p>
+        </form>
+        <div id="users-list" class="cards-list"></div>
+      </section>
+    </section>
+  </main>
+
+  <dialog id="gallery-dialog" class="modal">
+    <form id="gallery-form" method="dialog" class="modal-card" enctype="multipart/form-data">
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow">Galería</p>
+          <h2 id="gallery-dialog-title">Nuevo contenido</h2>
+        </div>
+        <button type="button" class="icon-btn" data-close-dialog="gallery-dialog" aria-label="Cerrar">×</button>
+      </div>
+      <input id="gallery-id" type="hidden" />
+      <div class="form-grid">
+        <label>Tipo
+          <select id="gallery-type">
+            <option value="image">Imagen</option>
+            <option value="video">Video</option>
+          </select>
+        </label>
+        <label>Categoría
+          <select id="gallery-cat">
+            <option>Soft Gel</option>
+            <option>Semipermanente y Nail Art</option>
+            <option>Crecimiento</option>
+            <option>Videos</option>
+          </select>
+        </label>
+        <label>Etiqueta
+          <input id="gallery-tag" maxlength="80" required placeholder="Soft Gel • Francesa" />
+        </label>
+        <label>Título
+          <input id="gallery-title" maxlength="120" required placeholder="Título visible" />
+        </label>
+        <label class="full">Descripción
+          <textarea id="gallery-desc" maxlength="300" rows="3" required placeholder="Descripción breve del trabajo"></textarea>
+        </label>
+        <label class="full">Texto alternativo (ALT)
+          <textarea id="gallery-alt" maxlength="180" rows="2" required placeholder="Descripción de la imagen para accesibilidad y SEO"></textarea>
+        </label>
+        <label class="full">Archivo
+          <input id="gallery-file" type="file" accept="image/*,video/mp4,video/webm" />
+          <small id="gallery-file-help">Elegí una imagen o video. Para editar, dejalo vacío si querés conservar el archivo actual.</small>
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn ghost" data-close-dialog="gallery-dialog">Cancelar</button>
+        <button class="btn primary" type="submit">Guardar</button>
+      </div>
+      <p id="gallery-status" class="status"></p>
+    </form>
+  </dialog>
+
+  <dialog id="review-dialog" class="modal">
+    <form id="review-form" method="dialog" class="modal-card">
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow">Reseña</p>
+          <h2>Editar reseña</h2>
+        </div>
+        <button type="button" class="icon-btn" data-close-dialog="review-dialog" aria-label="Cerrar">×</button>
+      </div>
+      <input id="review-id" type="hidden" />
+      <div class="form-grid">
+        <label>Nombre
+          <input id="review-name" maxlength="80" required />
+        </label>
+        <label>Estrellas
+          <select id="review-rating">
+            <option value="5">★★★★★</option>
+            <option value="4">★★★★</option>
+            <option value="3">★★★</option>
+            <option value="2">★★</option>
+            <option value="1">★</option>
+          </select>
+        </label>
+        <label class="full">Comentario
+          <textarea id="review-comment" maxlength="500" rows="5" required></textarea>
+        </label>
+        <label>Estado
+          <select id="review-status-select">
+            <option value="pending">Pendiente</option>
+            <option value="approved">Publicada</option>
+            <option value="rejected">Rechazada</option>
+          </select>
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn ghost" data-close-dialog="review-dialog">Cancelar</button>
+        <button class="btn primary" type="submit">Guardar</button>
+      </div>
+      <p id="review-status" class="status"></p>
+    </form>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
