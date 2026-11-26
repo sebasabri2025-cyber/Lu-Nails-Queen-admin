@@ -18,7 +18,7 @@ create table if not exists public.gallery_items (
   cat text not null,
   tag text not null,
   title text not null,
-  desc text not null,
+  "desc" text not null,
   alt text not null,
   storage_path text,
   public_url text,
