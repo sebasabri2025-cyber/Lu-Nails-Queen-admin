@@ -1193,4 +1193,1168 @@
   <script src="app.js"></script>
 
 </body>
+<!-- ==========================================
+           OPINIONES
+      =========================================== -->
+
+      <section
+        id="panel-opiniones"
+        class="panel"
+        role="tabpanel"
+      >
+
+        <div class="panel-head">
+          <div>
+            <span class="tag">
+              EXPERIENCIAS REALES
+            </span>
+            <h2>
+              Lo que dicen nuestras clientas
+            </h2>
+            <p class="sub">
+              Compartí tu experiencia con Lu Nails Queen. Las reseñas nuevas se revisan antes de publicarse.
+            </p>
+          </div>
+        </div>
+
+        <div id="reviews-list-public" class="public-reviews-grid">
+          <div class="review-empty-public">Cargando reseñas…</div>
+        </div>
+
+        <div class="review-form-box">
+          <span class="tag">
+            ¿YA TE ATENDISTE CON NOSOTRAS?
+          </span>
+          <h3>
+            Dejanos tu opinión 💕
+          </h3>
+          <form id="review-form-public" class="booking-form">
+            <div class="form-row">
+              <div class="field">
+                <label for="review-client-name">Tu nombre</label>
+                <input id="review-client-name" type="text" maxlength="80" required placeholder="Ej: Valentina" />
+              </div>
+              <div class="field">
+                <label for="review-client-rating">Tu puntuación</label>
+                <select id="review-client-rating" required>
+                  <option value="5">★★★★★ — Excelente</option>
+                  <option value="4">★★★★☆ — Muy buena</option>
+                  <option value="3">★★★☆☆ — Buena</option>
+                  <option value="2">★★☆☆☆ — Regular</option>
+                  <option value="1">★☆☆☆☆ — Puede mejorar</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="review-client-comment">Tu comentario</label>
+              <textarea id="review-client-comment" maxlength="500" rows="5" required placeholder="Contanos cómo fue tu experiencia..."></textarea>
+            </div>
+            <button class="btn rose" type="submit">Enviar reseña</button>
+            <p id="review-submit-status" class="booking-status" role="status"></p>
+          </form>
+
+          <a
+            class="btn primary"
+            href="https://g.page/r/CSJHiSubQswmECE/review"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            ⭐ Dejar una reseña en Google
+          </a>
+        </div>
+
+      </section>
+
+
+
+      <!-- ==========================================
+           TURNOS
+      =========================================== -->
+
+      <section
+        id="panel-turnos"
+        class="panel"
+        role="tabpanel"
+      >
+
+        <div class="panel-head">
+
+          <div>
+
+            <span class="tag">
+              RESERVAS • NECOCHEA
+            </span>
+
+            <h2>
+              Sacar turno en Lu Nails Queen
+            </h2>
+
+            <p class="sub">
+              Completá los datos para enviar tu consulta
+              por WhatsApp o copiar el mensaje.
+            </p>
+
+          </div>
+
+        </div>
+
+
+        <div class="booking-box">
+
+          <form
+            class="booking-form"
+            id="booking-form"
+          >
+
+            <div class="form-row">
+
+              <div class="field">
+
+                <label for="client-name">
+                  Tu nombre
+                </label>
+
+                <input
+                  type="text"
+                  id="client-name"
+                  placeholder="Ej: Valentina"
+                  required
+                />
+
+              </div>
+
+
+              <div class="field">
+
+                <label for="service-select">
+                  Servicio
+                </label>
+
+                <select id="service-select">
+
+                  <option value="Soft Gel">
+                    Soft Gel — $32.000
+                  </option>
+
+                  <option value="Kapping Gel">
+                    Kapping Gel — $26.000
+                  </option>
+
+                  <option value="Esmaltado Semipermanente">
+                    Semipermanente — $23.000
+                  </option>
+
+                  <option value="Retiro y renovación">
+                    Retiro y renovación
+                  </option>
+
+                </select>
+
+              </div>
+
+            </div>
+
+
+            <div class="form-row">
+
+              <div class="field">
+
+                <label for="pref-day">
+                  Día preferido
+                </label>
+
+                <input
+                  type="text"
+                  id="pref-day"
+                  placeholder="Ej: Esta semana / Viernes"
+                />
+
+              </div>
+
+
+              <div class="field">
+
+                <label for="pref-time">
+                  Horario preferido
+                </label>
+
+                <select id="pref-time">
+
+                  <option value="Mañana">
+                    Mañana
+                  </option>
+
+                  <option value="Tarde">
+                    Tarde
+                  </option>
+
+                  <option value="A coordinar">
+                    A coordinar
+                  </option>
+
+                </select>
+
+              </div>
+
+            </div>
+
+
+            <div class="field">
+
+              <label for="design-notes">
+                Formato, largo o diseño
+              </label>
+
+              <textarea
+                id="design-notes"
+                placeholder="Contanos qué estilo te gusta o si tenés una foto de referencia..."
+              ></textarea>
+
+            </div>
+
+
+            <p
+              class="status-note"
+              id="booking-status"
+            ></p>
+
+
+            <div class="actions">
+
+              <button
+                type="submit"
+                class="btn rose"
+              >
+                Enviar por WhatsApp
+              </button>
+
+
+              <button
+                type="button"
+                class="btn ghost"
+                id="copy-msg"
+              >
+                Copiar mensaje
+              </button>
+
+
+              <a
+                href="https://www.instagram.com/lunailsqueen/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn primary"
+              >
+                Abrir Instagram
+              </a>
+
+            </div>
+
+          </form>
+
+
+          <div class="care-card">
+
+            <span class="tag">
+              UBICACIÓN
+            </span>
+
+            <h3>
+              Lu Nails Queen — Necochea
+            </h3>
+
+            <p>
+              <strong>
+                Calle 59 N.º 2966
+              </strong>
+            </p>
+
+            <p>
+              Necochea, Buenos Aires, Argentina.
+            </p>
+
+            <p>
+              Para consultar disponibilidad, precios de diseños
+              o enviar una foto de referencia, podés comunicarte
+              mediante WhatsApp o Instagram.
+            </p>
+
+          </div>
+
+        </div>
+
+      </section>
+
+    </div>
+
+  </main>
+
+
+
+  <!-- PIE -->
+
+  <footer class="foot">
+
+    <div class="wrap foot-inner">
+
+      <span>
+        <strong>
+          LU NAILS QUEEN
+        </strong>
+        — @LUNAILSQUEEN
+      </span>
+
+
+      <span id="summary"></span>
+
+      <a
+        href="admin.html"
+        class="admin-link"
+        aria-label="Acceso de administración"
+      >
+        Administración
+      </a>
+
+    </div>
+
+  </footer>
+
+
+
+  <!-- VISOR DE FOTOS Y VIDEOS -->
+
+  <div
+    class="viewer"
+    id="viewer"
+    aria-hidden="true"
+  >
+
+    <div class="viewer-box">
+
+      <div class="viewer-top">
+
+        <span
+          class="tag"
+          id="viewer-tag"
+        ></span>
+
+
+        <button
+          type="button"
+          class="viewer-close"
+          id="viewer-close"
+          aria-label="Cerrar"
+        >
+          &times;
+        </button>
+
+      </div>
+
+
+      <div
+        class="viewer-stage"
+        id="viewer-stage"
+      ></div>
+
+
+      <div class="viewer-meta">
+
+        <h3 id="viewer-title"></h3>
+
+        <p id="viewer-desc"></p>
+
+      </div>
+
+
+      <div class="viewer-nav">
+
+        <button
+          type="button"
+          class="btn rose sm"
+          id="viewer-to-book"
+        >
+          Pedir este diseño
+        </button>
+
+
+        <div class="viewer-arrows">
+
+          <button
+            type="button"
+            class="btn ghost sm"
+            id="viewer-prev"
+          >
+            Anterior
+          </button>
+
+
+          <button
+            type="button"
+            class="btn primary sm"
+            id="viewer-next"
+          >
+            Siguiente
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- JAVASCRIPT -->
+
+  <script src="app.js"></script>
+
+</body>
+<!-- ==========================================
+           OPINIONES
+      =========================================== -->
+
+      <section
+        id="panel-opiniones"
+        class="panel"
+        role="tabpanel"
+      >
+
+        <div class="panel-head">
+          <div>
+            <span class="tag">
+              EXPERIENCIAS REALES
+            </span>
+            <h2>
+              Lo que dicen nuestras clientas
+            </h2>
+            <p class="sub">
+              Compartí tu experiencia con Lu Nails Queen. Las reseñas nuevas se revisan antes de publicarse.
+            </p>
+          </div>
+        </div>
+
+        <div id="reviews-list-public" class="public-reviews-grid">
+          <div class="review-empty-public">Cargando reseñas…</div>
+        </div>
+
+        <div class="review-form-box">
+          <span class="tag">
+            ¿YA TE ATENDISTE CON NOSOTRAS?
+          </span>
+          <h3>
+            Dejanos tu opinión 💕
+          </h3>
+          <form id="review-form-public" class="booking-form">
+            <div class="form-row">
+              <div class="field">
+                <label for="review-client-name">Tu nombre</label>
+                <input id="review-client-name" type="text" maxlength="80" required placeholder="Ej: Valentina" />
+              </div>
+              <div class="field">
+                <label for="review-client-rating">Tu puntuación</label>
+                <select id="review-client-rating" required>
+                  <option value="5">★★★★★ — Excelente</option>
+                  <option value="4">★★★★☆ — Muy buena</option>
+                  <option value="3">★★★☆☆ — Buena</option>
+                  <option value="2">★★☆☆☆ — Regular</option>
+                  <option value="1">★☆☆☆☆ — Puede mejorar</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="review-client-comment">Tu comentario</label>
+              <textarea id="review-client-comment" maxlength="500" rows="5" required placeholder="Contanos cómo fue tu experiencia..."></textarea>
+            </div>
+            <button class="btn rose" type="submit">Enviar reseña</button>
+            <p id="review-submit-status" class="booking-status" role="status"></p>
+          </form>
+
+          <a
+            class="btn primary"
+            href="https://g.page/r/CSJHiSubQswmECE/review"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            ⭐ Dejar una reseña en Google
+          </a>
+        </div>
+
+      </section>
+
+
+
+      <!-- ==========================================
+           TURNOS
+      =========================================== -->
+
+      <section
+        id="panel-turnos"
+        class="panel"
+        role="tabpanel"
+      >
+
+        <div class="panel-head">
+
+          <div>
+
+            <span class="tag">
+              RESERVAS • NECOCHEA
+            </span>
+
+            <h2>
+              Sacar turno en Lu Nails Queen
+            </h2>
+
+            <p class="sub">
+              Completá los datos para enviar tu consulta
+              por WhatsApp o copiar el mensaje.
+            </p>
+
+          </div>
+
+        </div>
+
+
+        <div class="booking-box">
+
+          <form
+            class="booking-form"
+            id="booking-form"
+          >
+
+            <div class="form-row">
+
+              <div class="field">
+
+                <label for="client-name">
+                  Tu nombre
+                </label>
+
+                <input
+                  type="text"
+                  id="client-name"
+                  placeholder="Ej: Valentina"
+                  required
+                />
+
+              </div>
+
+
+              <div class="field">
+
+                <label for="service-select">
+                  Servicio
+                </label>
+
+                <select id="service-select">
+
+                  <option value="Soft Gel">
+                    Soft Gel — $32.000
+                  </option>
+
+                  <option value="Kapping Gel">
+                    Kapping Gel — $26.000
+                  </option>
+
+                  <option value="Esmaltado Semipermanente">
+                    Semipermanente — $23.000
+                  </option>
+
+                  <option value="Retiro y renovación">
+                    Retiro y renovación
+                  </option>
+
+                </select>
+
+              </div>
+
+            </div>
+
+
+            <div class="form-row">
+
+              <div class="field">
+
+                <label for="pref-day">
+                  Día preferido
+                </label>
+
+                <input
+                  type="text"
+                  id="pref-day"
+                  placeholder="Ej: Esta semana / Viernes"
+                />
+
+              </div>
+
+
+              <div class="field">
+
+                <label for="pref-time">
+                  Horario preferido
+                </label>
+
+                <select id="pref-time">
+
+                  <option value="Mañana">
+                    Mañana
+                  </option>
+
+                  <option value="Tarde">
+                    Tarde
+                  </option>
+
+                  <option value="A coordinar">
+                    A coordinar
+                  </option>
+
+                </select>
+
+              </div>
+
+            </div>
+
+
+            <div class="field">
+
+              <label for="design-notes">
+                Formato, largo o diseño
+              </label>
+
+              <textarea
+                id="design-notes"
+                placeholder="Contanos qué estilo te gusta o si tenés una foto de referencia..."
+              ></textarea>
+
+            </div>
+
+
+            <p
+              class="status-note"
+              id="booking-status"
+            ></p>
+
+
+            <div class="actions">
+
+              <button
+                type="submit"
+                class="btn rose"
+              >
+                Enviar por WhatsApp
+              </button>
+
+
+              <button
+                type="button"
+                class="btn ghost"
+                id="copy-msg"
+              >
+                Copiar mensaje
+              </button>
+
+
+              <a
+                href="https://www.instagram.com/lunailsqueen/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn primary"
+              >
+                Abrir Instagram
+              </a>
+
+            </div>
+
+          </form>
+
+
+          <div class="care-card">
+
+            <span class="tag">
+              UBICACIÓN
+            </span>
+
+            <h3>
+              Lu Nails Queen — Necochea
+            </h3>
+
+            <p>
+              <strong>
+                Calle 59 N.º 2966
+              </strong>
+            </p>
+
+            <p>
+              Necochea, Buenos Aires, Argentina.
+            </p>
+
+            <p>
+              Para consultar disponibilidad, precios de diseños
+              o enviar una foto de referencia, podés comunicarte
+              mediante WhatsApp o Instagram.
+            </p>
+
+          </div>
+
+        </div>
+
+      </section>
+
+    </div>
+
+  </main>
+
+
+
+  <!-- PIE -->
+
+  <footer class="foot">
+
+    <div class="wrap foot-inner">
+
+      <span>
+        <strong>
+          LU NAILS QUEEN
+        </strong>
+        — @LUNAILSQUEEN
+      </span>
+
+
+      <span id="summary"></span>
+
+      <a
+        href="admin.html"
+        class="admin-link"
+        aria-label="Acceso de administración"
+      >
+        Administración
+      </a>
+
+    </div>
+
+  </footer>
+
+
+
+  <!-- VISOR DE FOTOS Y VIDEOS -->
+
+  <div
+    class="viewer"
+    id="viewer"
+    aria-hidden="true"
+  >
+
+    <div class="viewer-box">
+
+      <div class="viewer-top">
+
+        <span
+          class="tag"
+          id="viewer-tag"
+        ></span>
+
+
+        <button
+          type="button"
+          class="viewer-close"
+          id="viewer-close"
+          aria-label="Cerrar"
+        >
+          &times;
+        </button>
+
+      </div>
+
+
+      <div
+        class="viewer-stage"
+        id="viewer-stage"
+      ></div>
+
+
+      <div class="viewer-meta">
+
+        <h3 id="viewer-title"></h3>
+
+        <p id="viewer-desc"></p>
+
+      </div>
+
+
+      <div class="viewer-nav">
+
+        <button
+          type="button"
+          class="btn rose sm"
+          id="viewer-to-book"
+        >
+          Pedir este diseño
+        </button>
+
+
+        <div class="viewer-arrows">
+
+          <button
+            type="button"
+            class="btn ghost sm"
+            id="viewer-prev"
+          >
+            Anterior
+          </button>
+
+
+          <button
+            type="button"
+            class="btn primary sm"
+            id="viewer-next"
+          >
+            Siguiente
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+      <!-- ==========================================
+           OPINIONES
+      =========================================== -->
+
+      <section
+        id="panel-opiniones"
+        class="panel"
+        role="tabpanel"
+      >
+
+        <div class="panel-head">
+          <div>
+            <span class="tag">
+              EXPERIENCIAS REALES
+            </span>
+            <h2>
+              Lo que dicen nuestras clientas
+            </h2>
+            <p class="sub">
+              Compartí tu experiencia con Lu Nails Queen. Las reseñas nuevas se revisan antes de publicarse.
+            </p>
+          </div>
+        </div>
+
+        <div id="reviews-list-public" class="public-reviews-grid">
+          <div class="review-empty-public">Cargando reseñas…</div>
+        </div>
+
+        <div class="review-form-box">
+          <span class="tag">
+            ¿YA TE ATENDISTE CON NOSOTRAS?
+          </span>
+          <h3>
+            Dejanos tu opinión 💕
+          </h3>
+          <form id="review-form-public" class="booking-form">
+            <div class="form-row">
+              <div class="field">
+                <label for="review-client-name">Tu nombre</label>
+                <input id="review-client-name" type="text" maxlength="80" required placeholder="Ej: Valentina" />
+              </div>
+              <div class="field">
+                <label for="review-client-rating">Tu puntuación</label>
+                <select id="review-client-rating" required>
+                  <option value="5">★★★★★ — Excelente</option>
+                  <option value="4">★★★★☆ — Muy buena</option>
+                  <option value="3">★★★☆☆ — Buena</option>
+                  <option value="2">★★☆☆☆ — Regular</option>
+                  <option value="1">★☆☆☆☆ — Puede mejorar</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="review-client-comment">Tu comentario</label>
+              <textarea id="review-client-comment" maxlength="500" rows="5" required placeholder="Contanos cómo fue tu experiencia..."></textarea>
+            </div>
+            <button class="btn rose" type="submit">Enviar reseña</button>
+            <p id="review-submit-status" class="booking-status" role="status"></p>
+          </form>
+
+          <a
+            class="btn primary"
+            href="https://g.page/r/CSJHiSubQswmECE/review"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            ⭐ Dejar una reseña en Google
+          </a>
+        </div>
+
+      </section>
+
+
+
+      <!-- ==========================================
+           TURNOS
+      =========================================== -->
+
+      <section
+        id="panel-turnos"
+        class="panel"
+        role="tabpanel"
+      >
+
+        <div class="panel-head">
+          <div>
+            <span class="tag">
+              RESERVÁ TU LUGAR
+            </span>
+            <h2>
+              Pedí tu turno por WhatsApp
+            </h2>
+            <p class="sub">
+              Completá tus datos y te abrimos el mensaje listo para enviar.
+            </p>
+          </div>
+        </div>
+
+        <div class="studio-grid">
+
+          <form id="booking-form" class="booking-form">
+
+            <div class="form-row">
+              <div class="field">
+                <label for="book-name">Tu nombre</label>
+                <input id="book-name" type="text" required placeholder="Ej: Camila" />
+              </div>
+
+              <div class="field">
+                <label for="book-service">Servicio</label>
+                <select id="book-service" required>
+                  <option value="Soft Gel">Soft Gel</option>
+                  <option value="Kapping Gel">Kapping Gel</option>
+                  <option value="Esmaltado Semipermanente">Esmaltado Semipermanente</option>
+                  <option value="Retiro y renovación">Retiro y renovación</option>
+                  <option value="Consulta de diseño">Consulta de diseño</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="book-day">Día o preferencia</label>
+                <input id="book-day" type="text" placeholder="Ej: Viernes por la tarde" />
+              </div>
+
+              <div class="field">
+                <label for="book-design">Diseño o referencia (opcional)</label>
+                <input id="book-design" type="text" placeholder="Ej: Francesita blanca con strass" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="book-notes">Notas adicionales (opcional)</label>
+              <textarea id="book-notes" rows="3" placeholder="Ej: Tengo producto de otra colega para retirar"></textarea>
+            </div>
+
+            <p id="booking-status" class="booking-status" role="status"></p>
+
+            <div class="actions">
+
+              <button
+                type="submit"
+                class="btn rose"
+              >
+                Enviar por WhatsApp
+              </button>
+
+              <button
+                type="button"
+                class="btn ghost"
+                id="copy-msg"
+              >
+                Copiar mensaje
+              </button>
+
+              <a
+                href="https://www.instagram.com/lunailsqueen/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn primary"
+              >
+                Abrir Instagram
+              </a>
+
+            </div>
+
+          </form>
+
+
+          <div class="care-card">
+
+            <span class="tag">
+              UBICACIÓN
+            </span>
+
+            <h3>
+              Lu Nails Queen — Necochea
+            </h3>
+
+            <p>
+              <strong>
+                Calle 59 N.º 2966
+              </strong>
+            </p>
+
+            <p>
+              Necochea, Buenos Aires, Argentina.
+            </p>
+
+            <p>
+              Para consultar disponibilidad, precios de diseños
+              o enviar una foto de referencia, podés comunicarte
+              mediante WhatsApp o Instagram.
+            </p>
+
+          </div>
+
+        </div>
+
+      </section>
+
+    </div>
+
+  </main>
+
+
+
+  <!-- PIE -->
+
+  <footer class="foot">
+
+    <div class="wrap foot-inner">
+
+      <span>
+        <strong>
+          LU NAILS QUEEN
+        </strong>
+        — @LUNAILSQUEEN
+      </span>
+
+
+      <span id="summary"></span>
+
+      <a
+        href="admin.html"
+        class="admin-link"
+        aria-label="Acceso de administración"
+      >
+        Administración
+      </a>
+
+    </div>
+
+  </footer>
+
+
+
+  <!-- VISOR DE FOTOS Y VIDEOS -->
+
+  <div
+    class="viewer"
+    id="viewer"
+    aria-hidden="true"
+  >
+
+    <div class="viewer-box">
+
+      <div class="viewer-top">
+
+        <span
+          class="tag"
+          id="viewer-tag"
+        ></span>
+
+
+        <button
+          type="button"
+          class="viewer-close"
+          id="viewer-close"
+          aria-label="Cerrar"
+        >
+          &times;
+        </button>
+
+      </div>
+
+
+      <div
+        class="viewer-stage"
+        id="viewer-stage"
+      ></div>
+
+
+      <div class="viewer-meta">
+
+        <h3 id="viewer-title"></h3>
+
+        <p id="viewer-desc"></p>
+
+      </div>
+
+
+      <div class="viewer-nav">
+
+        <button
+          type="button"
+          class="btn rose sm"
+          id="viewer-to-book"
+        >
+          Pedir este diseño
+        </button>
+
+
+        <div class="viewer-arrows">
+
+          <button
+            type="button"
+            class="btn ghost sm"
+            id="viewer-prev"
+          >
+            Anterior
+          </button>
+
+
+          <button
+            type="button"
+            class="btn primary sm"
+            id="viewer-next"
+          >
+            Siguiente
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- JAVASCRIPT -->
+
+  <script src="app.js"></script>
+
+</body>
+            </html>
+
+  </div>
+
+
+
+  <!-- JAVASCRIPT -->
+
+  <script src="app.js"></script>
+
+</body>
 </html>
+  
