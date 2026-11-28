@@ -1,36 +1,45 @@
-# Panel de administración — Lu Nails Queen
+# Lu Nails Queen — Admin V2
 
-Esta versión incorpora la base del panel privado para administrar la galería y las reseñas.
+Esta versión deja preparado un panel para que Lucía pueda administrar el contenido comercial de la web sin editar código.
 
-## Qué incluye
+## Incluye
 
-- `admin.html`: panel privado.
-- `admin.js`: login, galería, reseñas y usuarios.
-- `admin.css`: diseño responsive del panel.
-- `supabase-config.js`: configuración pública de Supabase.
-- `supabase-schema.sql`: tablas, RLS, Storage y trigger de usuarios.
-- La página pública puede leer la galería publicada y las reseñas aprobadas desde Supabase.
-- Las clientas pueden enviar reseñas; quedan pendientes hasta aprobación.
+- Galería de fotos y videos.
+- Categorías de galería: crear, editar, ordenar y eliminar cuando no tengan contenido asociado.
+- ALT automático a partir del título.
+- Nombre de archivo SEO automático para archivos nuevos.
+- Estudio separado de la galería, con fotos y videos, título, descripción, ALT, orden, publicación y eliminación.
+- Importación de las dos fotos actuales del Estudio a Storage.
+- Servicios y precios: alta, edición, orden, publicación/ocultación y eliminación.
+- Reseñas: aprobar, editar, rechazar/eliminar.
+- Usuarios y roles admin/editor.
+- Configuración de contacto, horarios, avisos y promociones.
+- Supabase Storage separado para `gallery` y `studio`.
+- RLS para que el contenido administrativo solo pueda modificarse desde una cuenta admin.
 
-## Configuración de Supabase
+## Supabase
 
-1. Crear un proyecto en Supabase.
-2. Abrir SQL Editor y ejecutar `supabase-schema.sql`.
-3. Crear el primer usuario administrador desde Authentication > Users.
-4. En Table Editor > profiles, cambiar su `role` a `admin`.
-5. Copiar la URL del proyecto y la anon/publishable key en `supabase-config.js`.
-6. Subir los cambios a GitHub Pages.
-7. Abrir `admin.html` para ingresar.
+1. Abrí el proyecto de Supabase.
+2. SQL Editor → ejecutá `supabase-schema.sql` completo.
+3. Verificá que el usuario administrador exista en Authentication → Users.
+4. En `profiles`, asegurate de que ese usuario tenga `role = admin`.
+5. No uses nunca una service-role key en el sitio. `supabase-config.js` debe contener solamente la URL pública del proyecto y la publishable/anon key.
+6. Subí los archivos del proyecto a GitHub Pages.
+7. Entrá a `admin.html` y probá el panel.
 
-## Seguridad
+## Orden recomendado de prueba
 
-No colocar una service-role key en `supabase-config.js` ni en ningún archivo público. La configuración del navegador debe usar únicamente la anon/publishable key y las políticas RLS de Supabase.
+1. Ingreso de administrador.
+2. Categorías.
+3. Subida de una foto y un video de prueba.
+4. Edición/publicación/ocultación y orden.
+5. Servicios y precios.
+6. Estudio e importación de fotos actuales.
+7. Reseñas.
+8. Usuarios.
+9. Configuración, aviso y promoción.
+10. Verificación de la web pública en celular.
 
-## Flujo de uso
+## Importante
 
-- Administrador entra a `/admin.html`.
-- Galería: subir, editar, publicar/ocultar y eliminar contenido.
-- Reseñas: revisar, editar, aprobar o rechazar.
-- Usuarios: crear usuarios y cambiar entre `editor` y `admin`.
-
-La creación de usuarios desde el panel utiliza un cliente secundario sin sesión persistente para no cerrar la sesión del administrador.
+La generación automática del nombre SEO y ALT ayuda a mantener una carga consistente, pero no garantiza posicionamiento. El SEO depende también del contenido, rendimiento, estructura, enlaces, indexación y experiencia del sitio.

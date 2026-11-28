@@ -1,7 +1,7 @@
 /* =========================================================
    1. CONFIGURACIÓN GENERAL (editá el WhatsApp acá)
    ========================================================= */
-const WHATSAPP_NUMBER = "5492262670016"; // Ejemplo: "5492262000000" (código de país + área + número)
+let WHATSAPP_NUMBER = "5492262670016"; // Ejemplo: "5492262000000" (código de país + área + número)
 
 // encodeURI codifica tildes y espacios en nombres de archivos locales
 const path = (folder, file) => encodeURI(`${folder}/${file}`);
@@ -80,6 +80,71 @@ async function loadRemoteGallery() {
   }
 }
 
+
+async function loadRemoteServices() {
+  const grid = document.getElementById("services-grid-public");
+  if (!grid || !LU_SUPABASE_CLIENT) return;
+  try {
+    const { data, error } = await LU_SUPABASE_CLIENT.from("services")
+      .select("id,name,short_label,description,price,price_text,currency,sort_order")
+      .eq("published", true).order("sort_order", { ascending: true });
+    if (error || !data?.length) return;
+    grid.innerHTML = data.map((s) => {
+      const price = s.price_text || (s.price == null ? "Consultar" : new Intl.NumberFormat("es-AR", { style:"currency", currency:s.currency || "ARS", maximumFractionDigits:0 }).format(s.price));
+      return `<article class="service-card">
+        <span class="tag">${escapeHtmlPublic(s.short_label || "Servicio")}</span>
+        <h3>${escapeHtmlPublic(s.name)}</h3>
+        <p>${escapeHtmlPublic(s.description)}</p>
+        <div class="service-foot"><strong>${escapeHtmlPublic(price)}</strong><button type="button" class="btn primary sm" data-book="${escapeHtmlPublic(s.name)}">Pedir turno</button></div>
+      </article>`;
+    }).join("");
+    grid.querySelectorAll("[data-book]").forEach((btn) => btn.addEventListener("click", () => goToBooking(btn.dataset.book)));
+  } catch (error) { console.warn("No se pudieron cargar los servicios remotos.", error); }
+}
+
+async function loadRemoteStudio() {
+  const media = document.getElementById("studio-public-media");
+  if (!media || !LU_SUPABASE_CLIENT) return;
+  try {
+    const { data, error } = await LU_SUPABASE_CLIENT.from("studio_items")
+      .select("id,type,title,description,alt,public_url,sort_order")
+      .eq("published", true).order("sort_order", { ascending: true });
+    if (error || !data?.length) return;
+    media.innerHTML = data.map((item) => item.type === "video"
+      ? `<video src="${escapeHtmlPublic(item.public_url || "")}" controls playsinline preload="metadata" aria-label="${escapeHtmlPublic(item.alt || item.title)}"></video>`
+      : `<img src="${escapeHtmlPublic(item.public_url || "")}" alt="${escapeHtmlPublic(item.alt || item.title)}" loading="lazy" decoding="async">`
+    ).join("");
+  } catch (error) { console.warn("No se pudo cargar el contenido del Estudio.", error); }
+}
+
+async function loadRemoteSettings() {
+  if (!LU_SUPABASE_CLIENT) return;
+  try {
+    const { data, error } = await LU_SUPABASE_CLIENT.from("site_settings").select("key,value");
+    if (error) return;
+    const m = Object.fromEntries((data || []).map(x => [x.key, x.value]));
+    const s = m.studio || {};
+    const title = document.querySelector("#panel-estudio h2");
+    const copy = document.querySelector("#panel-estudio .studio-copy");
+    if (title && s.title) title.textContent = s.title;
+    if (copy && s.text) {
+      const paragraphs = copy.querySelectorAll("p");
+      if (paragraphs[0]) paragraphs[0].textContent = s.text;
+      if (paragraphs[1] && s.address) paragraphs[1].innerHTML = `Encontranos en <strong>${escapeHtmlPublic(s.address)}</strong>.`;
+    }
+    if (m.contact?.whatsapp) WHATSAPP_NUMBER = m.contact.whatsapp;
+    const ann = m.announcement || {};
+    const promo = m.promotion || {};
+    const notice = document.getElementById("site-announcement");
+    if (notice && ann.enabled && ann.text) { notice.textContent = ann.text; notice.hidden = false; }
+    const promotion = document.getElementById("site-promotion");
+    if (promotion && promo.enabled && (promo.title || promo.text)) {
+      promotion.innerHTML = `<strong>${escapeHtmlPublic(promo.title || "Promoción")}</strong> ${escapeHtmlPublic(promo.text || "")}`;
+      promotion.hidden = false;
+    }
+  } catch (error) { console.warn("No se pudo cargar la configuración remota.", error); }
+}
+
 async function loadApprovedReviews() {
   const list = document.getElementById("reviews-list-public");
   if (!list || !LU_SUPABASE_CLIENT) return;
@@ -110,6 +175,9 @@ function escapeHtmlPublic(value = "") {
 
 async function initRemoteContent() {
   await loadRemoteGallery();
+  await loadRemoteServices();
+  await loadRemoteStudio();
+  await loadRemoteSettings();
   drawFilters();
   drawGallery();
   drawGrowth();
