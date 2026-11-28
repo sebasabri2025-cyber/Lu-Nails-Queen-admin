@@ -7,9 +7,12 @@ let WHATSAPP_NUMBER = "5492262670016"; // Ejemplo: "5492262000000" (código de p
 const path = (folder, file) => encodeURI(`${folder}/${file}`);
 
 // Imágenes fijas del encabezado y de la pestaña Estudio
-document.getElementById("logo-img").src = path("fotos", "lu-nails-queen-logo.jpeg");
-document.getElementById("studio-work-img").src = path("fotos", "lu-nails-queen-manicuria-necochea.jpeg");
-document.getElementById("studio-tips-img").src = path("fotos", "aplicacion-tips-soft-gel.jpeg");
+const logoImg = document.getElementById("logo-img");
+const studioWorkImg = document.getElementById("studio-work-img");
+const studioTipsImg = document.getElementById("studio-tips-img");
+if (logoImg) logoImg.src = path("fotos", "lu-nails-queen-logo.jpeg");
+if (studioWorkImg) studioWorkImg.src = path("fotos", "lu-nails-queen-manicuria-necochea.jpeg");
+if (studioTipsImg) studioTipsImg.src = path("fotos", "aplicacion-tips-soft-gel.jpeg");
 
 /* =========================================================
    2. LISTADO DE FOTOS Y VIDEOS (agregá o editá ítems acá)
@@ -47,45 +50,93 @@ let ITEMS = [
 
 /* =========================================================
    2.1. CONTENIDO REMOTO (SUPABASE)
-   Si Supabase está configurado, la galería publicada se carga
-   desde allí. Si todavía no está configurado, se usa el contenido
-   local como respaldo.
    ========================================================= */
-async function loadRemoteGallery() {
-  if (!window.LU_SUPABASE_READY || !window.supabase?.createClient) return;
+const DEFAULT_CATS = ["Todos", "Soft Gel", "Semipermanente y Nail Art", "Crecimiento", "Videos"];
+let CATS = [...DEFAULT_CATS];
+let REMOTE_CATEGORIES = [];
+let currentCat = "Todos";
+let LU_SUPABASE_CLIENT = null;
+
+function ensureSupabaseClient() {
+  if (LU_SUPABASE_CLIENT) return LU_SUPABASE_CLIENT;
+  if (!window.LU_SUPABASE_READY || !window.supabase?.createClient) return null;
+  LU_SUPABASE_CLIENT = window.supabase.createClient(
+    window.LU_SUPABASE_CONFIG.url,
+    window.LU_SUPABASE_CONFIG.anonKey
+  );
+  return LU_SUPABASE_CLIENT;
+}
+
+function resolveCategoryName(item) {
+  if (item.category_id && REMOTE_CATEGORIES.length) {
+    const found = REMOTE_CATEGORIES.find((c) => String(c.id) === String(item.category_id));
+    if (found?.name) return found.name;
+  }
+  return item.cat || "";
+}
+
+async function loadRemoteCategories() {
+  const client = ensureSupabaseClient();
+  if (!client) return;
   try {
-    LU_SUPABASE_CLIENT = window.supabase.createClient(
-      window.LU_SUPABASE_CONFIG.url,
-      window.LU_SUPABASE_CONFIG.anonKey
-    );
-    const { data, error } = await LU_SUPABASE_CLIENT
+    const { data, error } = await client
+      .from("gallery_categories")
+      .select("id,name,sort_order")
+      .order("sort_order", { ascending: true })
+      .order("name", { ascending: true });
+    if (error || !data?.length) return;
+    REMOTE_CATEGORIES = data;
+    const names = data.map((c) => c.name).filter(Boolean);
+    CATS = ["Todos", ...new Set(names)];
+    if (!CATS.includes(currentCat)) {
+      currentCat = "Todos";
+    }
+  } catch (error) {
+    console.warn("No se pudieron cargar las categorías remotas.", error);
+  }
+}
+
+async function loadRemoteGallery() {
+  const client = ensureSupabaseClient();
+  if (!client) return;
+  try {
+    const { data, error } = await client
       .from("gallery_items")
-      .select("id,type,cat,tag,file:storage_path,title,desc,alt,public_url,sort_order")
+      .select("id,type,cat,category_id,tag,file:storage_path,title,desc,alt,public_url,sort_order")
       .eq("published", true)
       .order("sort_order", { ascending: true });
-    if (error || !data?.length) return;
-    ITEMS = data.map((item) => ({
-      type: item.type,
-      cat: item.cat,
-      tag: item.tag,
-      file: item.file || "",
-      title: item.title,
-      desc: item.desc,
-      alt: item.alt,
-      public_url: item.public_url
-    }));
+    if (error || !data) return;
+    if (!data.length) {
+      ITEMS = [];
+      viewerList = ITEMS;
+      return;
+    }
+    ITEMS = data.map((item) => {
+      const resolvedCat = resolveCategoryName(item);
+      return {
+        type: item.type,
+        cat: resolvedCat,
+        category_id: item.category_id,
+        tag: item.tag || resolvedCat,
+        file: item.file || "",
+        title: item.title,
+        desc: item.desc,
+        alt: item.alt,
+        public_url: item.public_url
+      };
+    });
     viewerList = ITEMS;
   } catch (error) {
     console.warn("No se pudo cargar la galería remota. Se usa el contenido local.", error);
   }
 }
 
-
 async function loadRemoteServices() {
   const grid = document.getElementById("services-grid-public");
-  if (!grid || !LU_SUPABASE_CLIENT) return;
+  const client = ensureSupabaseClient();
+  if (!grid || !client) return;
   try {
-    const { data, error } = await LU_SUPABASE_CLIENT.from("services")
+    const { data, error } = await client.from("services")
       .select("id,name,short_label,description,price,price_text,currency,sort_order")
       .eq("published", true).order("sort_order", { ascending: true });
     if (error || !data?.length) return;
@@ -104,9 +155,10 @@ async function loadRemoteServices() {
 
 async function loadRemoteStudio() {
   const media = document.getElementById("studio-public-media");
-  if (!media || !LU_SUPABASE_CLIENT) return;
+  const client = ensureSupabaseClient();
+  if (!media || !client) return;
   try {
-    const { data, error } = await LU_SUPABASE_CLIENT.from("studio_items")
+    const { data, error } = await client.from("studio_items")
       .select("id,type,title,description,alt,public_url,sort_order")
       .eq("published", true).order("sort_order", { ascending: true });
     if (error || !data?.length) return;
@@ -118,9 +170,10 @@ async function loadRemoteStudio() {
 }
 
 async function loadRemoteSettings() {
-  if (!LU_SUPABASE_CLIENT) return;
+  const client = ensureSupabaseClient();
+  if (!client) return;
   try {
-    const { data, error } = await LU_SUPABASE_CLIENT.from("site_settings").select("key,value");
+    const { data, error } = await client.from("site_settings").select("key,value");
     if (error) return;
     const m = Object.fromEntries((data || []).map(x => [x.key, x.value]));
     const s = m.studio || {};
@@ -147,9 +200,10 @@ async function loadRemoteSettings() {
 
 async function loadApprovedReviews() {
   const list = document.getElementById("reviews-list-public");
-  if (!list || !LU_SUPABASE_CLIENT) return;
+  const client = ensureSupabaseClient();
+  if (!list || !client) return;
   try {
-    const { data, error } = await LU_SUPABASE_CLIENT
+    const { data, error } = await client
       .from("reviews")
       .select("name,rating,comment,created_at")
       .eq("status", "approved")
@@ -174,6 +228,7 @@ function escapeHtmlPublic(value = "") {
 }
 
 async function initRemoteContent() {
+  await loadRemoteCategories();
   await loadRemoteGallery();
   await loadRemoteServices();
   await loadRemoteStudio();
@@ -220,11 +275,8 @@ document.querySelectorAll("[data-tab-jump]").forEach((el) => {
 /* =========================================================
    4. FILTROS Y RENDERIZADO DE TARJETAS
    ========================================================= */
-const CATS = ["Todos", "Soft Gel", "Semipermanente y Nail Art", "Crecimiento", "Videos"];
-let currentCat = "Todos";
 let viewerList = ITEMS;
 let viewerIdx = 0;
-let LU_SUPABASE_CLIENT = null;
 
 const filtersEl = document.getElementById("filters");
 const galleryEl = document.getElementById("gallery");
@@ -240,7 +292,7 @@ function cardNode(item, list, idx) {
   card.className = "card";
   card.tabIndex = 0;
   card.setAttribute("role", "button");
-  card.setAttribute("aria-label", `Ver ${item.title}`);
+  card.setAttribute("aria-label", `Ver ${item.title || "trabajo"}`);
   card.addEventListener("click", () => openViewer(list, idx));
   card.addEventListener("keydown", (e) => {
     if (e.key === "Enter" || e.key === " ") {
@@ -267,7 +319,7 @@ function cardNode(item, list, idx) {
   } else {
     const img = document.createElement("img");
     img.src = url;
-    img.alt = item.alt || item.title;
+    img.alt = item.alt || item.title || "";
     img.loading = "lazy";
     img.decoding = "async";
     thumb.appendChild(img);
@@ -276,9 +328,9 @@ function cardNode(item, list, idx) {
   const body = document.createElement("div");
   body.className = "card-body";
   body.innerHTML = `
-    <span class="card-cat">${item.tag}</span>
-    <h3 class="card-title">${item.title}</h3>
-    <p class="card-desc">${item.desc}</p>
+    <span class="card-cat">${escapeHtmlPublic(item.tag || item.cat || "")}</span>
+    <h3 class="card-title">${escapeHtmlPublic(item.title || "")}</h3>
+    <p class="card-desc">${escapeHtmlPublic(item.desc || "")}</p>
   `;
 
   card.append(thumb, body);
@@ -286,6 +338,7 @@ function cardNode(item, list, idx) {
 }
 
 function drawFilters() {
+  if (!filtersEl) return;
   filtersEl.innerHTML = "";
   CATS.forEach((cat) => {
     const btn = document.createElement("button");
@@ -302,186 +355,4 @@ function drawFilters() {
 }
 
 function drawGallery() {
-  galleryEl.innerHTML = "";
-  const list = currentCat === "Todos" ? ITEMS : ITEMS.filter((item) => item.cat === currentCat);
-  list.forEach((item, idx) => galleryEl.appendChild(cardNode(item, list, idx)));
-}
-
-function drawGrowth() {
-  growthEl.innerHTML = "";
-  const list = ITEMS.filter((item) => item.cat === "Crecimiento");
-  list.forEach((item, idx) => growthEl.appendChild(cardNode(item, list, idx)));
-}
-
-/* =========================================================
-   5. VISOR AMPLIADO DE FOTO O VIDEO
-   ========================================================= */
-function drawViewer() {
-  viewerStage.querySelectorAll("video").forEach((v) => v.pause());
-  const item = viewerList[viewerIdx];
-  if (!item) return;
-
-  const folder = item.type === "video" ? "videos" : "fotos";
-  const url = item.public_url || path(folder, item.file);
-  viewerStage.innerHTML = "";
-
-  if (item.type === "video") {
-    const video = document.createElement("video");
-    video.src = url;
-    video.controls = true;
-    video.playsInline = true;
-    viewerStage.appendChild(video);
-  } else {
-    const img = document.createElement("img");
-    img.src = url;
-    img.alt = item.alt || item.title;
-    img.decoding = "async";
-    viewerStage.appendChild(img);
-  }
-
-  document.getElementById("viewer-tag").textContent = item.tag;
-  document.getElementById("viewer-title").textContent = item.title;
-  document.getElementById("viewer-desc").textContent = item.desc;
-}
-
-function openViewer(list, idx) {
-  viewerList = list;
-  viewerIdx = idx;
-  drawViewer();
-  viewer.classList.add("open");
-  viewer.setAttribute("aria-hidden", "false");
-  document.body.style.overflow = "hidden";
-}
-
-function closeViewer() {
-  viewerStage.querySelectorAll("video").forEach((v) => v.pause());
-  viewer.classList.remove("open");
-  viewer.setAttribute("aria-hidden", "true");
-  document.body.style.overflow = "";
-}
-
-document.getElementById("viewer-close").addEventListener("click", closeViewer);
-viewer.addEventListener("click", (e) => {
-  if (e.target === viewer) closeViewer();
-});
-document.getElementById("viewer-prev").addEventListener("click", () => {
-  viewerIdx = (viewerIdx - 1 + viewerList.length) % viewerList.length;
-  drawViewer();
-});
-document.getElementById("viewer-next").addEventListener("click", () => {
-  viewerIdx = (viewerIdx + 1) % viewerList.length;
-  drawViewer();
-});
-
-/* =========================================================
-   6. FORMULARIO DE TURNOS (WHATSAPP Y COPIAR MENSAJE)
-   ========================================================= */
-const serviceSelect = document.getElementById("service-select");
-const designNotes = document.getElementById("design-notes");
-const bookingStatus = document.getElementById("booking-status");
-const bookingForm = document.getElementById("booking-form");
-
-function goToBooking(service, note = "") {
-  if (service) serviceSelect.value = service;
-  if (note) designNotes.value = note;
-  bookingStatus.textContent = "";
-  openTab("turnos");
-}
-
-document.querySelectorAll("[data-book]").forEach((btn) => {
-  btn.addEventListener("click", () => goToBooking(btn.dataset.book));
-});
-
-document.getElementById("viewer-to-book").addEventListener("click", () => {
-  const item = viewerList[viewerIdx];
-  closeViewer();
-  goToBooking(
-    item?.cat === "Semipermanente y Nail Art" ? "Esmaltado Semipermanente" : "Soft Gel",
-    item ? `Diseño de referencia: ${item.title}` : ""
-  );
-});
-
-function buildMessage() {
-  const name = document.getElementById("client-name").value.trim() || "Cliente";
-  const service = serviceSelect.value;
-  const day = document.getElementById("pref-day").value.trim() || "A coordinar";
-  const time = document.getElementById("pref-time").value;
-  const notes = designNotes.value.trim() || "Sin detalles adicionales";
-
-  return [
-    `Hola Lu! Soy ${name}, quiero consultar por un turno en LU NAILS QUEEN (@LUNAILSQUEEN).`,
-    `• Servicio: ${service}`,
-    `• Día preferido: ${day}`,
-    `• Horario: ${time}`,
-    `• Diseño / notas: ${notes}`
-  ].join("\n");
-}
-
-bookingForm.addEventListener("submit", (e) => {
-  e.preventDefault();
-  const text = buildMessage();
-  const cleanNum = WHATSAPP_NUMBER.replace(/\D/g, "");
-  if (!cleanNum) {
-    bookingStatus.textContent = "Cargá WHATSAPP_NUMBER en app.js o usá 'Copiar mensaje'.";
-    return;
-  }
-  window.open(`https://wa.me/${cleanNum}?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
-});
-
-document.getElementById("copy-msg").addEventListener("click", async () => {
-  const text = buildMessage();
-  try {
-    await navigator.clipboard.writeText(text);
-    bookingStatus.textContent = "Mensaje copiado al portapapeles.";
-  } catch {
-    bookingStatus.textContent = text;
-  }
-});
-
-const reviewFormPublic = document.getElementById("review-form-public");
-if (reviewFormPublic) {
-  reviewFormPublic.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const status = document.getElementById("review-submit-status");
-    if (!LU_SUPABASE_CLIENT) {
-      status.textContent = "Las reseñas estarán disponibles cuando se conecte el panel de administración.";
-      return;
-    }
-    const payload = {
-      name: document.getElementById("review-client-name").value.trim(),
-      rating: Number(document.getElementById("review-client-rating").value),
-      comment: document.getElementById("review-client-comment").value.trim(),
-      status: "pending"
-    };
-    status.textContent = "Enviando reseña…";
-    const { error } = await LU_SUPABASE_CLIENT.from("reviews").insert(payload);
-    if (error) {
-      status.textContent = "No pudimos enviar la reseña. Probá nuevamente en unos segundos.";
-      return;
-    }
-    reviewFormPublic.reset();
-    status.textContent = "¡Gracias! Tu reseña quedó pendiente de aprobación. 💕";
-  });
-}
-
-document.addEventListener("keydown", (e) => {
-  if (!viewer.classList.contains("open")) return;
-  if (e.key === "Escape") closeViewer();
-  if (e.key === "ArrowLeft") {
-    viewerIdx = (viewerIdx - 1 + viewerList.length) % viewerList.length;
-    drawViewer();
-  }
-  if (e.key === "ArrowRight") {
-    viewerIdx = (viewerIdx + 1) % viewerList.length;
-    drawViewer();
-  }
-});
-
-/* =========================================================
-   7. INICIALIZACIÓN
-   ========================================================= */
-const photoCount = ITEMS.filter((i) => i.type === "image").length + 2;
-const videoCount = ITEMS.filter((i) => i.type === "video").length;
-document.getElementById("summary").textContent = `${photoCount} fotos y ${videoCount} videos`;
-
-initRemoteContent();
+  if (!
