@@ -1,7 +1,7 @@
 /* =========================================================
    1. CONFIGURACIÓN GENERAL (editá el WhatsApp acá)
    ========================================================= */
-let WHATSAPP_NUMBER = "5492262670016"; // Ejemplo: "5492262000000" (código de país + área + número)
+let WHATSAPP_NUMBER = "5492262670016";
 
 // encodeURI codifica tildes y espacios en nombres de archivos locales
 const path = (folder, file) => encodeURI(`${folder}/${file}`);
@@ -15,7 +15,7 @@ if (studioWorkImg) studioWorkImg.src = path("fotos", "lu-nails-queen-manicuria-n
 if (studioTipsImg) studioTipsImg.src = path("fotos", "aplicacion-tips-soft-gel.jpeg");
 
 /* =========================================================
-   2. LISTADO DE FOTOS Y VIDEOS (agregá o editá ítems acá)
+   2. LISTADO DE FOTOS Y VIDEOS (respaldo local)
    ========================================================= */
 let ITEMS = [
   {"type": "image", "cat": "Soft Gel", "tag": "Soft Gel • Carey", "file": "soft-gel-stiletto-carey-nude-dorado.jpeg", "title": "Stiletto carey y nude con detalles dorados", "desc": "Francesa carey, base nude y microperlas doradas.", "alt": "Uñas Soft Gel stiletto carey y nude con detalles dorados"},
@@ -88,9 +88,7 @@ async function loadRemoteCategories() {
     REMOTE_CATEGORIES = data;
     const names = data.map((c) => c.name).filter(Boolean);
     CATS = ["Todos", ...new Set(names)];
-    if (!CATS.includes(currentCat)) {
-      currentCat = "Todos";
-    }
+    if (!CATS.includes(currentCat)) currentCat = "Todos";
   } catch (error) {
     console.warn("No se pudieron cargar las categorías remotas.", error);
   }
@@ -133,40 +131,67 @@ async function loadRemoteGallery() {
 
 async function loadRemoteServices() {
   const grid = document.getElementById("services-grid-public");
+  const select = document.getElementById("book-service");
   const client = ensureSupabaseClient();
-  if (!grid || !client) return;
+  if (!client) return;
   try {
-    const { data, error } = await client.from("services")
+    const { data, error } = await client
+      .from("services")
       .select("id,name,short_label,description,price,price_text,currency,sort_order")
-      .eq("published", true).order("sort_order", { ascending: true });
+      .eq("published", true)
+      .order("sort_order", { ascending: true });
     if (error || !data?.length) return;
-    grid.innerHTML = data.map((s) => {
-      const price = s.price_text || (s.price == null ? "Consultar" : new Intl.NumberFormat("es-AR", { style:"currency", currency:s.currency || "ARS", maximumFractionDigits:0 }).format(s.price));
-      return `<article class="service-card">
-        <span class="tag">${escapeHtmlPublic(s.short_label || "Servicio")}</span>
-        <h3>${escapeHtmlPublic(s.name)}</h3>
-        <p>${escapeHtmlPublic(s.description)}</p>
-        <div class="service-foot"><strong>${escapeHtmlPublic(price)}</strong><button type="button" class="btn primary sm" data-book="${escapeHtmlPublic(s.name)}">Pedir turno</button></div>
-      </article>`;
-    }).join("");
-    grid.querySelectorAll("[data-book]").forEach((btn) => btn.addEventListener("click", () => goToBooking(btn.dataset.book)));
-  } catch (error) { console.warn("No se pudieron cargar los servicios remotos.", error); }
-}
 
+    if (grid) {
+      grid.innerHTML = data.map((s) => {
+        const price = s.price_text || (s.price == null
+          ? "Consultar"
+          : new Intl.NumberFormat("es-AR", { style: "currency", currency: s.currency || "ARS", maximumFractionDigits: 0 }).format(s.price));
+        return `<article class="service-card">
+          <span class="tag">${escapeHtmlPublic(s.short_label || "Servicio")}</span>
+          <h3>${escapeHtmlPublic(s.name)}</h3>
+          <p>${escapeHtmlPublic(s.description)}</p>
+          <div class="service-foot"><strong>${escapeHtmlPublic(price)}</strong><button type="button" class="btn primary sm" data-book="${escapeHtmlPublic(s.name)}">Pedir turno</button></div>
+        </article>`;
+      }).join("");
+      grid.querySelectorAll("[data-book]").forEach((btn) => {
+        btn.addEventListener("click", () => goToBooking(btn.dataset.book));
+      });
+    }
+
+    if (select) {
+      const currentVal = select.value;
+      const baseOptions = data.map((s) => s.name);
+      const extraOptions = ["Retiro y renovación", "Consulta de diseño"];
+      const allOptions = [...new Set([...baseOptions, ...extraOptions])];
+      select.innerHTML = allOptions
+        .map((name) => `<option value="${escapeHtmlPublic(name)}">${escapeHtmlPublic(name)}</option>`)
+        .join("");
+      if (allOptions.includes(currentVal)) select.value = currentVal;
+    }
+  } catch (error) {
+    console.warn("No se pudieron cargar los servicios remotos.", error);
+  }
+}
+/* === FIN PARTE 1 === */
 async function loadRemoteStudio() {
   const media = document.getElementById("studio-public-media");
   const client = ensureSupabaseClient();
   if (!media || !client) return;
   try {
-    const { data, error } = await client.from("studio_items")
+    const { data, error } = await client
+      .from("studio_items")
       .select("id,type,title,description,alt,public_url,sort_order")
-      .eq("published", true).order("sort_order", { ascending: true });
+      .eq("published", true)
+      .order("sort_order", { ascending: true });
     if (error || !data?.length) return;
     media.innerHTML = data.map((item) => item.type === "video"
       ? `<video src="${escapeHtmlPublic(item.public_url || "")}" controls playsinline preload="metadata" aria-label="${escapeHtmlPublic(item.alt || item.title)}"></video>`
       : `<img src="${escapeHtmlPublic(item.public_url || "")}" alt="${escapeHtmlPublic(item.alt || item.title)}" loading="lazy" decoding="async">`
     ).join("");
-  } catch (error) { console.warn("No se pudo cargar el contenido del Estudio.", error); }
+  } catch (error) {
+    console.warn("No se pudo cargar el contenido del Estudio.", error);
+  }
 }
 
 async function loadRemoteSettings() {
@@ -175,7 +200,7 @@ async function loadRemoteSettings() {
   try {
     const { data, error } = await client.from("site_settings").select("key,value");
     if (error) return;
-    const m = Object.fromEntries((data || []).map(x => [x.key, x.value]));
+    const m = Object.fromEntries((data || []).map((x) => [x.key, x.value]));
     const s = m.studio || {};
     const title = document.querySelector("#panel-estudio h2");
     const copy = document.querySelector("#panel-estudio .studio-copy");
@@ -183,19 +208,28 @@ async function loadRemoteSettings() {
     if (copy && s.text) {
       const paragraphs = copy.querySelectorAll("p");
       if (paragraphs[0]) paragraphs[0].textContent = s.text;
-      if (paragraphs[1] && s.address) paragraphs[1].innerHTML = `Encontranos en <strong>${escapeHtmlPublic(s.address)}</strong>.`;
+      if (paragraphs[1] && s.address) {
+        paragraphs[1].innerHTML = `Encontranos en <strong>${escapeHtmlPublic(s.address)}</strong>.`;
+      }
     }
-    if (m.contact?.whatsapp) WHATSAPP_NUMBER = m.contact.whatsapp;
+    if (m.contact?.whatsapp) {
+      WHATSAPP_NUMBER = String(m.contact.whatsapp).replace(/\D/g, "") || WHATSAPP_NUMBER;
+    }
     const ann = m.announcement || {};
     const promo = m.promotion || {};
     const notice = document.getElementById("site-announcement");
-    if (notice && ann.enabled && ann.text) { notice.textContent = ann.text; notice.hidden = false; }
+    if (notice && ann.enabled && ann.text) {
+      notice.textContent = ann.text;
+      notice.hidden = false;
+    }
     const promotion = document.getElementById("site-promotion");
     if (promotion && promo.enabled && (promo.title || promo.text)) {
       promotion.innerHTML = `<strong>${escapeHtmlPublic(promo.title || "Promoción")}</strong> ${escapeHtmlPublic(promo.text || "")}`;
       promotion.hidden = false;
     }
-  } catch (error) { console.warn("No se pudo cargar la configuración remota.", error); }
+  } catch (error) {
+    console.warn("No se pudo cargar la configuración remota.", error);
+  }
 }
 
 async function loadApprovedReviews() {
@@ -214,7 +248,7 @@ async function loadApprovedReviews() {
       return;
     }
     list.innerHTML = data.map((r) => `<article class="public-review-card">
-      <div class="public-stars" aria-label="${r.rating} de 5 estrellas">${"★".repeat(r.rating)}${"☆".repeat(5-r.rating)}</div>
+      <div class="public-stars" aria-label="${r.rating} de 5 estrellas">${"★".repeat(r.rating)}${"☆".repeat(5 - r.rating)}</div>
       <p>“${escapeHtmlPublic(r.comment)}”</p>
       <strong>— ${escapeHtmlPublic(r.name)}</strong>
     </article>`).join("");
@@ -224,7 +258,7 @@ async function loadApprovedReviews() {
 }
 
 function escapeHtmlPublic(value = "") {
-  return String(value).replace(/[&<>\'"]/g, (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", "'":"&#39;", '"':"&quot;" }[c]));
+  return String(value).replace(/[&<>'"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[c]));
 }
 
 async function initRemoteContent() {
@@ -270,6 +304,29 @@ document.querySelectorAll("[data-tab-jump]").forEach((el) => {
     e.preventDefault();
     openTab(el.dataset.tabJump);
   });
+});
+
+function goToBooking(serviceName, designTitle = "") {
+  openTab("turnos");
+  const serviceSelect = document.getElementById("book-service");
+  const designInput = document.getElementById("book-design");
+  if (serviceSelect && serviceName) {
+    const exists = Array.from(serviceSelect.options).some((opt) => opt.value === serviceName);
+    if (!exists) {
+      const opt = document.createElement("option");
+      opt.value = serviceName;
+      opt.textContent = serviceName;
+      serviceSelect.appendChild(opt);
+    }
+    serviceSelect.value = serviceName;
+  }
+  if (designInput && designTitle) {
+    designInput.value = designTitle;
+  }
+}
+
+document.querySelectorAll("[data-book]").forEach((btn) => {
+  btn.addEventListener("click", () => goToBooking(btn.dataset.book));
 });
 
 /* =========================================================
@@ -355,4 +412,191 @@ function drawFilters() {
 }
 
 function drawGallery() {
-  if (!
+  if (!galleryEl) return;
+  galleryEl.innerHTML = "";
+  const list = currentCat === "Todos"
+    ? ITEMS
+    : ITEMS.filter((item) => resolveCategoryName(item) === currentCat);
+  list.forEach((item, idx) => galleryEl.appendChild(cardNode(item, list, idx)));
+}
+
+function drawGrowth() {
+  if (!growthEl) return;
+  growthEl.innerHTML = "";
+  const growthCat = REMOTE_CATEGORIES.find((c) => /crecimiento/i.test(c.name))?.name || "Crecimiento";
+  const list = ITEMS.filter((item) => resolveCategoryName(item).toLowerCase() === growthCat.toLowerCase());
+  list.forEach((item, idx) => growthEl.appendChild(cardNode(item, list, idx)));
+}
+
+/* =========================================================
+   5. VISOR AMPLIADO DE FOTO O VIDEO
+   ========================================================= */
+function drawViewer() {
+  if (!viewerStage) return;
+  viewerStage.querySelectorAll("video").forEach((v) => v.pause());
+  const item = viewerList[viewerIdx];
+  if (!item) return;
+
+  const folder = item.type === "video" ? "videos" : "fotos";
+  const url = item.public_url || path(folder, item.file);
+  viewerStage.innerHTML = "";
+
+  if (item.type === "video") {
+    const video = document.createElement("video");
+    video.src = url;
+    video.controls = true;
+    video.playsInline = true;
+    viewerStage.appendChild(video);
+  } else {
+    const img = document.createElement("img");
+    img.src = url;
+    img.alt = item.alt || item.title || "";
+    img.decoding = "async";
+    viewerStage.appendChild(img);
+  }
+
+  const tagEl = document.getElementById("viewer-tag");
+  const titleEl = document.getElementById("viewer-title");
+  const descEl = document.getElementById("viewer-desc");
+  if (tagEl) tagEl.textContent = item.tag || item.cat || "";
+  if (titleEl) titleEl.textContent = item.title || "";
+  if (descEl) descEl.textContent = item.desc || "";
+}
+
+function openViewer(list, idx) {
+  viewerList = list;
+  viewerIdx = idx;
+  drawViewer();
+  if (viewer) {
+    viewer.classList.add("open");
+    viewer.setAttribute("aria-hidden", "false");
+  }
+}
+
+function closeViewer() {
+  if (!viewer) return;
+  viewerStage?.querySelectorAll("video").forEach((v) => v.pause());
+  viewer.classList.remove("open");
+  viewer.setAttribute("aria-hidden", "true");
+}
+
+document.getElementById("viewer-close")?.addEventListener("click", closeViewer);
+document.getElementById("viewer-prev")?.addEventListener("click", () => {
+  if (!viewerList.length) return;
+  viewerIdx = (viewerIdx - 1 + viewerList.length) % viewerList.length;
+  drawViewer();
+});
+document.getElementById("viewer-next")?.addEventListener("click", () => {
+  if (!viewerList.length) return;
+  viewerIdx = (viewerIdx + 1) % viewerList.length;
+  drawViewer();
+});
+document.getElementById("viewer-to-book")?.addEventListener("click", () => {
+  const item = viewerList[viewerIdx];
+  closeViewer();
+  goToBooking("", item?.title || "");
+});
+viewer?.addEventListener("click", (e) => {
+  if (e.target === viewer) closeViewer();
+});
+document.addEventListener("keydown", (e) => {
+  if (!viewer?.classList.contains("open")) return;
+  if (e.key === "Escape") closeViewer();
+  if (e.key === "ArrowLeft" && viewerList.length) {
+    viewerIdx = (viewerIdx - 1 + viewerList.length) % viewerList.length;
+    drawViewer();
+  }
+  if (e.key === "ArrowRight" && viewerList.length) {
+    viewerIdx = (viewerIdx + 1) % viewerList.length;
+    drawViewer();
+  }
+});
+
+/* =========================================================
+   6. RESERVA DE TURNOS POR WHATSAPP Y RESEÑAS PÚBLICAS
+   ========================================================= */
+function buildWhatsAppMessage() {
+  const name = document.getElementById("book-name")?.value.trim() || "";
+  const service = document.getElementById("book-service")?.value.trim() || "";
+  const day = document.getElementById("book-day")?.value.trim() || "";
+  const design = document.getElementById("book-design")?.value.trim() || "";
+  const notes = document.getElementById("book-notes")?.value.trim() || "";
+
+  const lines = [
+    "Hola Lu! Quiero consultar para sacar un turno en Lu Nails Queen 💅✨",
+    name ? `• Nombre: ${name}` : "",
+    service ? `• Servicio: ${service}` : "",
+    day ? `• Preferencia de día/horario: ${day}` : "",
+    design ? `• Diseño de referencia: ${design}` : "",
+    notes ? `• Notas: ${notes}` : ""
+  ].filter(Boolean);
+
+  return lines.join("\n");
+}
+
+document.getElementById("booking-form")?.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const status = document.getElementById("booking-status");
+  const msg = buildWhatsAppMessage();
+  const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+  if (status) status.textContent = "Abriendo WhatsApp con tu consulta lista…";
+  window.open(url, "_blank", "noopener,noreferrer");
+});
+
+document.getElementById("copy-msg")?.addEventListener("click", async () => {
+  const status = document.getElementById("booking-status");
+  const msg = buildWhatsAppMessage();
+  try {
+    await navigator.clipboard.writeText(msg);
+    if (status) status.textContent = "¡Mensaje copiado! Ya podés pegarlo en WhatsApp o Instagram.";
+  } catch {
+    if (status) status.textContent = "No se pudo copiar automáticamente. Copialo manualmente.";
+  }
+});
+
+document.getElementById("review-form-public")?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const status = document.getElementById("review-submit-status");
+  const nameInput = document.getElementById("review-client-name");
+  const ratingInput = document.getElementById("review-client-rating");
+  const commentInput = document.getElementById("review-client-comment");
+  const client = ensureSupabaseClient();
+
+  if (!client) {
+    if (status) status.textContent = "El sistema de reseñas no está disponible en este momento.";
+    return;
+  }
+
+  const name = nameInput?.value.trim() || "";
+  const rating = Number(ratingInput?.value || 5);
+  const comment = commentInput?.value.trim() || "";
+
+  if (!name || !comment) return;
+  if (status) status.textContent = "Enviando reseña…";
+
+  try {
+    const { error } = await client.from("reviews").insert({
+      name,
+      rating,
+      comment,
+      status: "pending"
+    });
+    if (error) throw error;
+    e.target.reset();
+    if (status) {
+      status.textContent = "¡Gracias por tu opinión! La vamos a revisar y publicar a la brevedad 💕";
+    }
+  } catch (error) {
+    console.warn("Error al enviar reseña:", error);
+    if (status) status.textContent = "No se pudo enviar la reseña. Intentá nuevamente en unos minutos.";
+  }
+});
+
+/* =========================================================
+   7. INICIALIZACIÓN
+   ========================================================= */
+drawFilters();
+drawGallery();
+drawGrowth();
+initRemoteContent();
+   
