@@ -276,14 +276,12 @@ async function initRemoteContent() {
   const summary = document.getElementById("summary");
   if (summary) summary.textContent = `${photoCount} fotos y ${videoCount} videos`;
 }
-
 /* =========================================================
-   3. NAVEGACIÓN ENTRE PESTAÑAS
+   3. NAVEGACIÓN ENTRE PESTAÑAS Y BOTONES DE TURNO
    ========================================================= */
-const tabBtns = document.querySelectorAll(".tab-btn");
-const panels = document.querySelectorAll(".panel");
-
 function openTab(tabName) {
+  const tabBtns = document.querySelectorAll(".tab-btn");
+  const panels = document.querySelectorAll(".panel");
   tabBtns.forEach((btn) => {
     const isActive = btn.dataset.tab === tabName;
     btn.classList.toggle("active", isActive);
@@ -295,39 +293,64 @@ function openTab(tabName) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-tabBtns.forEach((btn) => {
-  btn.addEventListener("click", () => openTab(btn.dataset.tab));
-});
-
-document.querySelectorAll("[data-tab-jump]").forEach((el) => {
-  el.addEventListener("click", (e) => {
-    e.preventDefault();
-    openTab(el.dataset.tabJump);
-  });
-});
-
-function goToBooking(serviceName, designTitle = "") {
+function goToBooking(serviceName = "", designTitle = "") {
   openTab("turnos");
   const serviceSelect = document.getElementById("book-service");
   const designInput = document.getElementById("book-design");
+
   if (serviceSelect && serviceName) {
-    const exists = Array.from(serviceSelect.options).some((opt) => opt.value === serviceName);
+    const cleanService = serviceName.trim();
+    const exists = Array.from(serviceSelect.options).some(
+      (opt) => opt.value.toLowerCase() === cleanService.toLowerCase()
+    );
     if (!exists) {
       const opt = document.createElement("option");
-      opt.value = serviceName;
-      opt.textContent = serviceName;
+      opt.value = cleanService;
+      opt.textContent = cleanService;
       serviceSelect.appendChild(opt);
+    } else {
+      const matched = Array.from(serviceSelect.options).find(
+        (opt) => opt.value.toLowerCase() === cleanService.toLowerCase()
+      );
+      if (matched) serviceSelect.value = matched.value;
     }
-    serviceSelect.value = serviceName;
+    if (!exists) serviceSelect.value = cleanService;
   }
+
   if (designInput && designTitle) {
-    designInput.value = designTitle;
+    designInput.value = designTitle.trim();
   }
 }
 
-document.querySelectorAll("[data-book]").forEach((btn) => {
-  btn.addEventListener("click", () => goToBooking(btn.dataset.book));
+document.addEventListener("click", (e) => {
+  const tabBtn = e.target.closest(".tab-btn[data-tab]");
+  if (tabBtn) {
+    openTab(tabBtn.dataset.tab);
+    return;
+  }
+
+  const jumpBtn = e.target.closest("[data-tab-jump]");
+  if (jumpBtn) {
+    e.preventDefault();
+    openTab(jumpBtn.dataset.tabJump);
+    return;
+  }
+
+  const bookBtn = e.target.closest("[data-book]");
+  if (bookBtn) {
+    e.preventDefault();
+    goToBooking(bookBtn.dataset.book);
+    return;
+  }
+
+  if (e.target.closest("#viewer-to-book")) {
+    e.preventDefault();
+    const item = viewerList[viewerIdx];
+    closeViewer();
+    goToBooking("", item?.title || "");
+  }
 });
+
 
 /* =========================================================
    4. FILTROS Y RENDERIZADO DE TARJETAS
