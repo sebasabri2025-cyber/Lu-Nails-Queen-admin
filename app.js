@@ -451,169 +451,112 @@ function drawGrowth() {
   list.forEach((item, idx) => growthEl.appendChild(cardNode(item, list, idx)));
 }
 
-/* =========================================================
-   5. VISOR AMPLIADO DE FOTO O VIDEO
-   ========================================================= */
-function drawViewer() {
-  if (!viewerStage) return;
-  viewerStage.querySelectorAll("video").forEach((v) => v.pause());
-  const item = viewerList[viewerIdx];
-  if (!item) return;
 
-  const folder = item.type === "video" ? "videos" : "fotos";
-  const url = item.public_url || path(folder, item.file);
-  viewerStage.innerHTML = "";
-
-  if (item.type === "video") {
-    const video = document.createElement("video");
-    video.src = url;
-    video.controls = true;
-    video.playsInline = true;
-    viewerStage.appendChild(video);
-  } else {
-    const img = document.createElement("img");
-    img.src = url;
-    img.alt = item.alt || item.title || "";
-    img.decoding = "async";
-    viewerStage.appendChild(img);
-  }
-
-  const tagEl = document.getElementById("viewer-tag");
-  const titleEl = document.getElementById("viewer-title");
-  const descEl = document.getElementById("viewer-desc");
-  if (tagEl) tagEl.textContent = item.tag || item.cat || "";
-  if (titleEl) titleEl.textContent = item.title || "";
-  if (descEl) descEl.textContent = item.desc || "";
-}
-
-function openViewer(list, idx) {
-  viewerList = list;
-  viewerIdx = idx;
-  drawViewer();
-  if (viewer) {
-    viewer.classList.add("open");
-    viewer.setAttribute("aria-hidden", "false");
-  }
-}
-
-function closeViewer() {
-  if (!viewer) return;
-  viewerStage?.querySelectorAll("video").forEach((v) => v.pause());
-  viewer.classList.remove("open");
-  viewer.setAttribute("aria-hidden", "true");
-}
 
 document.getElementById("viewer-close")?.addEventListener("click", closeViewer);
-document.getElementById("viewer-prev")?.addEventListener("click", () => {
-  if (!viewerList.length) return;
-  viewerIdx = (viewerIdx - 1 + viewerList.length) % viewerList.length;
-  drawViewer();
-});
-document.getElementById("viewer-next")?.addEventListener("click", () => {
-  if (!viewerList.length) return;
-  viewerIdx = (viewerIdx + 1) % viewerList.length;
-  drawViewer();
-});
-document.getElementById("viewer-to-book")?.addEventListener("click", () => {
-  const item = viewerList[viewerIdx];
-  closeViewer();
-  goToBooking("", item?.title || "");
-});
-viewer?.addEventListener("click", (e) => {
-  if (e.target === viewer) closeViewer();
-});
-document.addEventListener("keydown", (e) => {
-  if (!viewer?.classList.contains("open")) return;
-  if (e.key === "Escape") closeViewer();
-  if (e.key === "ArrowLeft" && viewerList.length) {
-    viewerIdx = (viewerIdx - 1 + viewerList.length) % viewerList.length;
-    drawViewer();
-  }
-  if (e.key === "ArrowRight" && viewerList.length) {
-    viewerIdx = (viewerIdx + 1) % viewerList.length;
-    drawViewer();
-  }
-});
-
 /* =========================================================
-   6. RESERVA DE TURNOS POR WHATSAPP Y RESEÑAS PÚBLICAS
+   5. FORMULARIO DE TURNOS (WHATSAPP Y COPIAR MENSAJE)
    ========================================================= */
 function buildWhatsAppMessage() {
-  const name = document.getElementById("book-name")?.value.trim() || "";
-  const service = document.getElementById("book-service")?.value.trim() || "";
-  const day = document.getElementById("book-day")?.value.trim() || "";
-  const design = document.getElementById("book-design")?.value.trim() || "";
-  const notes = document.getElementById("book-notes")?.value.trim() || "";
+  const name = (document.getElementById("book-name")?.value || "").trim();
+  const service = (document.getElementById("book-service")?.value || "").trim();
+  const day = (document.getElementById("book-day")?.value || "").trim();
+  const design = (document.getElementById("book-design")?.value || "").trim();
+  const notes = (document.getElementById("book-notes")?.value || "").trim();
 
   const lines = [
-    "Hola Lu! Quiero consultar para sacar un turno en Lu Nails Queen 💅✨",
-    name ? `• Nombre: ${name}` : "",
+    `Hola Lu! Soy ${name || "una clienta"} y me gustaría pedir un turno en Lu Nails Queen.`,
     service ? `• Servicio: ${service}` : "",
-    day ? `• Preferencia de día/horario: ${day}` : "",
-    design ? `• Diseño de referencia: ${design}` : "",
-    notes ? `• Notas: ${notes}` : ""
+    day ? `• Día / preferencia: ${day}` : "",
+    design ? `• Diseño / referencia: ${design}` : "",
+    notes ? `• Notas: ${notes}` : "",
   ].filter(Boolean);
 
   return lines.join("\n");
 }
 
-document.getElementById("booking-form")?.addEventListener("submit", (e) => {
-  e.preventDefault();
-  const status = document.getElementById("booking-status");
-  const msg = buildWhatsAppMessage();
-  const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
-  if (status) status.textContent = "Abriendo WhatsApp con tu consulta lista…";
-  window.open(url, "_blank", "noopener,noreferrer");
-});
+function showStatusMessage(el, text, isError = false) {
+  if (!el) return;
+  el.textContent = text;
+  el.style.color = isError ? "#b42318" : "";
+  el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
 
-document.getElementById("copy-msg")?.addEventListener("click", async () => {
-  const status = document.getElementById("booking-status");
-  const msg = buildWhatsAppMessage();
-  try {
-    await navigator.clipboard.writeText(msg);
-    if (status) status.textContent = "¡Mensaje copiado! Ya podés pegarlo en WhatsApp o Instagram.";
-  } catch {
-    if (status) status.textContent = "No se pudo copiar automáticamente. Copialo manualmente.";
-  }
-});
+const bookingForm = document.getElementById("booking-form");
+const bookingStatus = document.getElementById("booking-status");
+const copyMsgBtn = document.getElementById("copy-msg");
 
-document.getElementById("review-form-public")?.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const status = document.getElementById("review-submit-status");
-  const nameInput = document.getElementById("review-client-name");
-  const ratingInput = document.getElementById("review-client-rating");
-  const commentInput = document.getElementById("review-client-comment");
-  const client = ensureSupabaseClient();
-
-  if (!client) {
-    if (status) status.textContent = "El sistema de reseñas no está disponible en este momento.";
-    return;
-  }
-
-  const name = nameInput?.value.trim() || "";
-  const rating = Number(ratingInput?.value || 5);
-  const comment = commentInput?.value.trim() || "";
-
-  if (!name || !comment) return;
-  if (status) status.textContent = "Enviando reseña…";
-
-  try {
-    const { error } = await client.from("reviews").insert({
-      name,
-      rating,
-      comment,
-      status: "pending"
-    });
-    if (error) throw error;
-    e.target.reset();
-    if (status) {
-      status.textContent = "¡Gracias por tu opinión! La vamos a revisar y publicar a la brevedad 💕";
+if (bookingForm) {
+  bookingForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const nameInput = document.getElementById("book-name");
+    if (nameInput && !nameInput.value.trim()) {
+      showStatusMessage(bookingStatus, "Por favor escribí tu nombre para continuar.", true);
+      nameInput.focus();
+      return;
     }
-  } catch (error) {
-    console.warn("Error al enviar reseña:", error);
-    if (status) status.textContent = "No se pudo enviar la reseña. Intentá nuevamente en unos minutos.";
-  }
-});
+
+    const msg = buildWhatsAppMessage();
+    const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+    showStatusMessage(bookingStatus, "Abriendo WhatsApp con tu consulta lista...");
+    window.open(waUrl, "_blank", "noopener,noreferrer");
+  });
+}
+
+if (copyMsgBtn) {
+  copyMsgBtn.addEventListener("click", async () => {
+    const msg = buildWhatsAppMessage();
+    try {
+      await navigator.clipboard.writeText(msg);
+      showStatusMessage(bookingStatus, "¡Mensaje copiado! Ya podés pegarlo en WhatsApp o Instagram.");
+    } catch {
+      showStatusMessage(bookingStatus, "No se pudo copiar automáticamente. Mantené presionado para copiar el texto.", true);
+    }
+  });
+}
+
+/* =========================================================
+   6. ENVÍO Y CARGA DE RESEÑAS PÚBLICAS
+   ========================================================= */
+const reviewFormPublic = document.getElementById("review-form-public");
+const reviewSubmitStatus = document.getElementById("review-submit-status");
+
+if (reviewFormPublic) {
+  reviewFormPublic.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const clientName = (document.getElementById("review-client-name")?.value || "").trim();
+    const rating = Number(document.getElementById("review-client-rating")?.value || 5);
+    const comment = (document.getElementById("review-client-comment")?.value || "").trim();
+
+    if (!clientName || !comment) {
+      showStatusMessage(reviewSubmitStatus, "Completá tu nombre y tu comentario antes de enviar.", true);
+      return;
+    }
+
+    const submitBtn = reviewFormPublic.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = true;
+    showStatusMessage(reviewSubmitStatus, "Enviando reseña...");
+
+    const { error } = await sb.from("reviews").insert([
+      {
+        client_name: clientName,
+        rating,
+        comment,
+        status: "pending",
+      },
+    ]);
+
+    if (submitBtn) submitBtn.disabled = false;
+
+    if (error) {
+      showStatusMessage(reviewSubmitStatus, "No se pudo enviar la reseña. Intentá nuevamente en unos segundos.", true);
+      return;
+    }
+
+    reviewFormPublic.reset();
+    showStatusMessage(reviewSubmitStatus, "¡Gracias por tu opinión! Tu reseña fue enviada y se publicará una vez revisada.");
+  });
+}
 
 /* =========================================================
    7. INICIALIZACIÓN
