@@ -264,14 +264,29 @@ async function loadRemoteStudio() {
       .order("sort_order", { ascending: true });
     if (error || !data?.length) return;
     media.innerHTML = data.map((item) => {
+      const altText = escapeHtmlPublic(item.alt || item.title || "");
+      const titleHtml = item.title
+        ? `<h3>${escapeHtmlPublic(item.title)}</h3>`
+        : "";
+      const descHtml = item.description
+        ? `<p>${escapeHtmlPublic(item.description)}</p>`
+        : "";
+
       if (item.type === "video") {
-        return `<video src="${escapeHtmlPublic(item.public_url || "")}" controls playsinline preload="metadata" aria-label="${escapeHtmlPublic(item.alt || item.title)}"></video>`;
+        return `<figure class="studio-item-card">
+          <video src="${escapeHtmlPublic(item.public_url || "")}" controls playsinline preload="metadata" aria-label="${altText}"></video>
+          <figcaption class="studio-item-caption">${titleHtml}${descHtml}</figcaption>
+        </figure>`;
       }
+
       const thumb = item.thumb_url || item.public_url || "";
       const srcsetAttr = item.thumb_url && item.public_url
         ? ` srcset="${escapeHtmlPublic(item.thumb_url)} 480w, ${escapeHtmlPublic(item.public_url)} 1280w" sizes="(max-width: 600px) 100vw, 420px"`
         : "";
-      return `<img src="${escapeHtmlPublic(thumb)}"${srcsetAttr} alt="${escapeHtmlPublic(item.alt || item.title)}" loading="lazy" decoding="async">`;
+      return `<figure class="studio-item-card">
+        <img src="${escapeHtmlPublic(thumb)}"${srcsetAttr} alt="${altText}" loading="lazy" decoding="async">
+        <figcaption class="studio-item-caption">${titleHtml}${descHtml}</figcaption>
+      </figure>`;
     }).join("");
   } catch (error) {
     console.warn("No se pudo cargar el contenido del Estudio.", error);
