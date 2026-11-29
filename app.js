@@ -34,21 +34,8 @@ let ITEMS = [
   {"type": "image", "cat": "Semipermanente y Nail Art", "tag": "Acabado • Perlado", "file": "semipermanente-acabado-perlado.jpeg", "title": "Acabado perlado suave", "desc": "Brillo nacarado sutil en formato corto.", "alt": "Esmaltado semipermanente con acabado perlado suave en uñas cortas"},
   {"type": "image", "cat": "Semipermanente y Nail Art", "tag": "Nail Art • Gatitos", "file": "nail-art-gatitos.jpeg", "title": "Nail Art de gatitos", "desc": "Gatitos en distintos tonos sobre base natural.", "alt": "Nail Art de gatitos sobre base natural"},
   {"type": "image", "cat": "Crecimiento", "tag": "3 semanas", "file": "soft-gel-crecimiento-3-semanas-francesa-lila.jpeg", "title": "3 semanas de crecimiento — francesa y lila", "desc": "Retención a las 3 semanas.", "alt": "Crecimiento de Soft Gel a las 3 semanas con diseño francés y lila"},
-  {"type": "image", "cat": "Crecimiento", "tag": "3 semanas", "file": "soft-gel-crecimiento-3-semanas-almendra.jpeg", "title": "3 semanas de crecimiento — almendra", "desc": "Crecimiento de 3 semanas sin desprendimientos.", "alt": "Crecimiento de Soft Gel a las 3 semanas en uñas forma almendra"},
-  {"type": "image", "cat": "Crecimiento", "tag": "1 mes", "file": "soft-gel-crecimiento-1-mes-dorado.jpeg", "title": "1 mes de crecimiento en Soft Gel", "desc": "Diseño con destellos dorados al mes.", "alt": "Soft Gel con 1 mes de crecimiento y destellos dorados"},
-  {"type": "image", "cat": "Crecimiento", "tag": "Más de 1 mes", "file": "soft-gel-crecimiento-mas-de-1-mes-rojo.jpeg", "title": "Más de 1 mes de crecimiento — rojo", "desc": "Stiletto rojo con más de 1 mes de crecimiento.", "alt": "Soft Gel stiletto rojo con más de 1 mes de crecimiento"},
-  {"type": "image", "cat": "Crecimiento", "tag": "Más de 1 mes", "file": "soft-gel-crecimiento-mas-de-1-mes-francesa.jpeg", "title": "Más de 1 mes de crecimiento — francesa", "desc": "Retención prolongada con apliques intactos.", "alt": "Soft Gel con más de 1 mes de crecimiento y diseño francés"},
-  {"type": "image", "cat": "Crecimiento", "tag": "2 meses", "file": "soft-gel-crecimiento-2-meses.jpeg", "title": "2 meses de crecimiento en Soft Gel", "desc": "Estructura firme a los 2 meses.", "alt": "Soft Gel con registro de 2 meses de crecimiento"},
-  {"type": "video", "cat": "Videos", "tag": "Video", "file": "soft-gel-antes-despues-carey-azul.mp4", "title": "Antes y después — Carey y borde azul", "desc": "De uña natural y extensión al diseño final."},
-  {"type": "video", "cat": "Videos", "tag": "Video", "file": "soft-gel-crecimiento-3-semanas.mp4", "title": "3 semanas de crecimiento en Soft Gel", "desc": "Video del crecimiento a las 3 semanas."},
-  {"type": "video", "cat": "Videos", "tag": "Video", "file": "francesita-blanca-microperlas.mp4", "title": "Francesa blanca y microperlas", "desc": "Primer plano en uñas cuadradas."},
-  {"type": "video", "cat": "Videos", "tag": "Video", "file": "nail-art-carey-marron-dorado.mp4", "title": "Carey, marrón y detalles dorados", "desc": "Detalle de diseño en stiletto."},
-  {"type": "video", "cat": "Videos", "tag": "Video", "file": "stiletto-rojo-ojo-de-gato.mp4", "title": "Stiletto rojo ojo de gato", "desc": "Reflejos cat-eye en rojo."},
-  {"type": "video", "cat": "Videos", "tag": "Video", "file": "almendra-coral-francesa-negra-strass.mp4", "title": "Almendra coral, francesa negra y strass", "desc": "Primer plano con brillos y punta negra."},
-  {"type": "video", "cat": "Videos", "tag": "Video", "file": "francesa-blanca-strass.mp4", "title": "Francesa blanca y strass", "desc": "Acabado con destellos en cada uña."}
-];
-
-/* =========================================================
+  {"type
+     /* =========================================================
    2.1. CONTENIDO REMOTO (SUPABASE)
    ========================================================= */
 const DEFAULT_CATS = ["Todos", "Soft Gel", "Semipermanente y Nail Art", "Crecimiento", "Videos"];
@@ -68,7 +55,13 @@ function ensureSupabaseClient() {
 }
 
 function escapeHtmlPublic(value = "") {
-  return String(value).replace(/[&<>'"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[c]));
+  return String(value).replace(/[&<>'"]/g, (c) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    "'": "&#39;",
+    '"': "&quot;"
+  }[c]));
 }
 
 function resolveCategoryName(item) {
@@ -107,268 +100,7 @@ async function loadRemoteGallery() {
       .select("id,type,cat,category_id,tag,file:storage_path,title,desc,alt,public_url,sort_order")
       .eq("published", true)
       .order("sort_order", { ascending: true });
-    if (error || !data) return;
-    if (!data.length) {
-      ITEMS = [];
-      viewerList = ITEMS;
-      return;
-    }
-    ITEMS = data.map((item) => {
-      const resolvedCat = resolveCategoryName(item);
-      return {
-        type: item.type,
-        cat: resolvedCat,
-        category_id: item.category_id,
-        tag: item.tag || resolvedCat,
-        file: item.file || "",
-        title: item.title,
-        desc: item.desc,
-        alt: item.alt,
-        public_url: item.public_url
-      };
-    });
-    viewerList = ITEMS;
-  } catch (error) {
-    console.warn("No se pudo cargar la galería remota. Se usa el contenido local.", error);
-  }
-}
-
-async function loadRemoteServices() {
-  const gridMain = document.getElementById("services-grid-public");
-  const gridRetiros = document.getElementById("retiros-grid-public");
-  const select = document.getElementById("book-service");
-  const client = ensureSupabaseClient();
-  if (!client) return;
-
-  try {
-    const { data, error } = await client
-      .from("services")
-      .select("id,name,short_label,description,price,price_text,currency,sort_order")
-      .eq("published", true)
-      .order("sort_order", { ascending: true });
-
-    if (error || !data?.length) return;
-
-    const formatPrice = (s) =>
-      s.price_text ||
-      (s.price == null
-        ? "Consultar"
-        : new Intl.NumberFormat("es-AR", {
-            style: "currency",
-            currency: s.currency || "ARS",
-            maximumFractionDigits: 0,
-          }).format(s.price));
-
-    const buildCardHtml = (s, isRetiro = false) => {
-      const price = formatPrice(s);
-      const tagHtml = s.short_label
-        ? `<span class="tag">${escapeHtmlPublic(s.short_label)}</span>`
-        : "";
-      const btnClass = isRetiro ? "btn ghost sm" : "btn primary sm";
-      const btnLabel = isRetiro ? "Consultar" : "Pedir turno";
-      return `<article class="service-card">
-        ${tagHtml}
-        <h3>${escapeHtmlPublic(s.name)}</h3>
-        <p>${escapeHtmlPublic(s.description || "")}</p>
-        <div class="service-foot"><strong>${escapeHtmlPublic(price)}</strong><button type="button" class="${btnClass}" data-book="${escapeHtmlPublic(s.name)}">${btnLabel}</button></div>
-      </article>`;
-    };
-
-    const mainServices = [];
-    const retiroServices = [];
-    data.forEach((s) => {
-      const haystack = `${s.name || ""} ${s.short_label || ""}`.toLowerCase();
-      if (haystack.includes("retiro")) {
-        retiroServices.push(s);
-      } else {
-        mainServices.push(s);
-      }
-    });
-
-    if (gridMain && mainServices.length) {
-      gridMain.innerHTML = mainServices.map((s) => buildCardHtml(s, false)).join("");
-    }
-
-    if (gridRetiros && retiroServices.length) {
-      gridRetiros.innerHTML = retiroServices.map((s) => buildCardHtml(s, true)).join("");
-    }
-
-    if (select) {
-      const currentVal = select.value;
-      const serviceOptions = data.map((s) => ({
-        value: s.name,
-        label: `${s.name} (${formatPrice(s)})`,
-      }));
-      const extraOptions = [
-        { value: "Retiro y renovación", label: "Retiro y renovación" },
-        { value: "Consulta de diseño", label: "Consulta de diseño" },
-      ];
-      const seen = new Set();
-      const allOptions = [...serviceOptions, ...extraOptions].filter((o) => {
-        const key = o.value.toLowerCase();
-        if (seen.has(key)) return false;
-        seen.add(key);
-        return true;
-      });
-
-      select.innerHTML = allOptions
-        .map((o) => `<option value="${escapeHtmlPublic(o.value)}">${escapeHtmlPublic(o.label)}</option>`)
-        .join("");
-
-      if (allOptions.some((o) => o.value === currentVal)) {
-        select.value = currentVal;
-      }
-    }
-
-    const ldScript = document.querySelector('script[type="application/ld+json"]');
-    if (ldScript && mainServices.length) {
-      try {
-        const schema = JSON.parse(ldScript.textContent);
-        if (schema.hasOfferCatalog) {
-          schema.hasOfferCatalog.itemListElement = mainServices.map((s) => {
-            const numericPrice = s.price != null
-              ? String(s.price)
-              : String(s.price_text || "").replace(/\D/g, "");
-            return {
-              "@type": "Offer",
-              name: s.name,
-              ...(numericPrice ? { price: numericPrice, priceCurrency: s.currency || "ARS" } : {}),
-            };
-          });
-          ldScript.textContent = JSON.stringify(schema);
-        }
-      } catch (e) {
-        console.warn("No se pudo actualizar JSON-LD:", e);
-      }
-    }
-  } catch (error) {
-    console.warn("No se pudieron cargar los servicios remotos.", error);
-  }
-}
-
-async function loadRemoteStudio() {
-  const media = document.getElementById("studio-public-media");
-  const client = ensureSupabaseClient();
-  if (!media || !client) return;
-  try {
-    const { data, error } = await client
-      .from("studio_items")
-      .select("id,type,title,description,alt,public_url,sort_order")
-      .eq("published", true)
-      .order("sort_order", { ascending: true });
-    if (error || !data?.length) return;
-    media.innerHTML = data.map((item) => item.type === "video"
-      ? `<video src="${escapeHtmlPublic(item.public_url || "")}" controls playsinline preload="metadata" aria-label="${escapeHtmlPublic(item.alt || item.title)}"></video>`
-      : `<img src="${escapeHtmlPublic(item.public_url || "")}" alt="${escapeHtmlPublic(item.alt || item.title)}" loading="lazy" decoding="async">`
-    ).join("");
-  } catch (error) {
-    console.warn("No se pudo cargar el contenido del Estudio.", error);
-  }
-}
-
-async function loadRemoteSettings() {
-  const client = ensureSupabaseClient();
-  if (!client) return;
-  try {
-    const { data, error } = await client.from("site_settings").select("key,value");
-    if (error) return;
-    const m = Object.fromEntries((data || []).map((x) => [x.key, x.value]));
-    const s = m.studio || {};
-    const title = document.querySelector("#panel-estudio h2");
-    const copy = document.querySelector("#panel-estudio .studio-copy");
-    if (title && s.title) title.textContent = s.title;
-    if (copy && s.text) {
-      const paragraphs = copy.querySelectorAll("p");
-      if (paragraphs[0]) paragraphs[0].textContent = s.text;
-      if (paragraphs[1] && s.address) {
-        paragraphs[1].innerHTML = `Encontranos en <strong>${escapeHtmlPublic(s.address)}</strong>.`;
-      }
-    }
-
-    const rawHours =
-      m.hours?.text ||
-      m.hours?.hours ||
-      m.schedule?.text ||
-      m.schedule?.hours ||
-      m.horarios?.text ||
-      s.hours ||
-      (typeof m.hours === "string" ? m.hours : "") ||
-      (typeof m.schedule === "string" ? m.schedule : "");
-    const hoursText = String(rawHours || "").trim();
-    ["studio-hours-text", "booking-hours-text"].forEach((id) => {
-      const el = document.getElementById(id);
-      if (!el) return;
-      if (hoursText) {
-        el.innerHTML = `<strong>Horarios de atención:</strong> ${escapeHtmlPublic(hoursText)}`;
-        el.hidden = false;
-      } else {
-        el.hidden = true;
-      }
-    });
-
-    if (m.contact?.whatsapp) {
-      WHATSAPP_NUMBER = String(m.contact.whatsapp).replace(/\D/g, "") || WHATSAPP_NUMBER;
-    }
-    const ann = m.announcement || {};
-    const promo = m.promotion || {};
-    const notice = document.getElementById("site-announcement");
-    if (notice && ann.enabled && ann.text) {
-      notice.textContent = ann.text;
-      notice.hidden = false;
-    }
-    const promotion = document.getElementById("site-promotion");
-    if (promotion && promo.enabled && (promo.title || promo.text)) {
-      promotion.innerHTML = `<strong>${escapeHtmlPublic(promo.title || "Promoción")}</strong> ${escapeHtmlPublic(promo.text || "")}`;
-      promotion.hidden = false;
-    }
-  } catch (error) {
-    console.warn("No se pudo cargar la configuración remota.", error);
-  }
-}
-
-async function loadApprovedReviews() {
-  const list = document.getElementById("reviews-list-public");
-  const client = ensureSupabaseClient();
-  if (!list || !client) return;
-  try {
-    const { data, error } = await client
-      .from("reviews")
-      .select("name,rating,comment,created_at")
-      .eq("status", "approved")
-      .order("created_at", { ascending: false });
-    if (error) throw error;
-    if (!data?.length) {
-      list.innerHTML = `<div class="review-empty-public">Todavía no hay reseñas publicadas. ¡Sé la primera en compartir tu experiencia! 💕</div>`;
-      return;
-    }
-    list.innerHTML = data.map((r) => `<article class="public-review-card">
-      <div class="public-stars" aria-label="${r.rating} de 5 estrellas">${"★".repeat(r.rating)}${"☆".repeat(5 - r.rating)}</div>
-      <p>“${escapeHtmlPublic(r.comment)}”</p>
-      <strong>— ${escapeHtmlPublic(r.name)}</strong>
-    </article>`).join("");
-  } catch (error) {
-    console.warn("No se pudieron cargar las reseñas.", error);
-  }
-}
-
-async function initRemoteContent() {
-  await Promise.all([
-    loadRemoteCategories(),
-    loadRemoteServices(),
-    loadRemoteStudio(),
-    loadRemoteSettings(),
-    loadApprovedReviews(),
-  ]);
-  await loadRemoteGallery();
-  drawFilters();
-  drawGallery();
-  drawGrowth();
-  const photoCount = ITEMS.filter((i) => i.type === "image").length;
-  const videoCount = ITEMS.filter((i) => i.type === "video").length;
-  const summary = document.getElementById("summary");
-  if (summary) summary.textContent = `${photoCount} fotos y ${videoCount} videos`;
-}
-/* =========================================================
+     /* =========================================================
    3. NAVEGACIÓN ENTRE PESTAÑAS Y BOTONES DE TURNO
    ========================================================= */
 function openTab(tabName) {
@@ -563,66 +295,8 @@ function renderViewerItem() {
   const item = viewerList[viewerIdx];
   if (!item || !viewerStage) return;
 
-  viewerStage.innerHTML = "";
-  const src = getMediaSrc(item);
-  if (item.type === "video") {
-    const video = document.createElement("video");
-    video.src = src;
-    video.controls = true;
-    video.autoplay = true;
-    video.playsInline = true;
-    viewerStage.appendChild(video);
-  } else {
-    const img = document.createElement("img");
-    img.src = src;
-    img.alt = item.alt || item.title || "";
-    viewerStage.appendChild(img);
-  }
-
-  if (viewerTag) viewerTag.textContent = item.tag || item.cat || "";
-  if (viewerTitle) viewerTitle.textContent = item.title || "";
-  if (viewerDesc) viewerDesc.textContent = item.desc || "";
-}
-
-function openViewer(list, idx) {
-  viewerList = list;
-  viewerIdx = idx;
-  renderViewerItem();
-  if (viewer) {
-    viewer.classList.add("open");
-    viewer.setAttribute("aria-hidden", "false");
-  }
-}
-
-function closeViewer() {
-  if (!viewer) return;
-  viewer.classList.remove("open");
-  viewer.setAttribute("aria-hidden", "true");
-  if (viewerStage) viewerStage.innerHTML = "";
-}
-
-document.getElementById("viewer-close")?.addEventListener("click", closeViewer);
-document.getElementById("viewer-prev")?.addEventListener("click", () => {
-  if (!viewerList.length) return;
-  viewerIdx = (viewerIdx - 1 + viewerList.length) % viewerList.length;
-  renderViewerItem();
-});
-document.getElementById("viewer-next")?.addEventListener("click", () => {
-  if (!viewerList.length) return;
-  viewerIdx = (viewerIdx + 1) % viewerList.length;
-  renderViewerItem();
-});
-viewer?.addEventListener("click", (e) => {
-  if (e.target === viewer) closeViewer();
-});
-document.addEventListener("keydown", (e) => {
-  if (!viewer?.classList.contains("open")) return;
-  if (e.key === "Escape") closeViewer();
-  if (e.key === "ArrowLeft") document.getElementById("viewer-prev")?.click();
-  if (e.key === "ArrowRight") document.getElementById("viewer-next")?.click();
-});
-          
-/* =========================================================
+  viewerStage.innerHTML =
+     /* =========================================================
    5. FORMULARIO DE TURNOS (WHATSAPP Y COPIAR MENSAJE)
    ========================================================= */
 function buildWhatsAppMessage() {
@@ -737,4 +411,5 @@ if (reviewFormPublic) {
 drawFilters();
 drawGallery();
 drawGrowth();
-initRemoteContent();                
+initRemoteContent();
+   
