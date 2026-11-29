@@ -110,7 +110,7 @@ async function loadRemoteGallery() {
   try {
     const { data, error } = await client
       .from("gallery_items")
-      .select("id,type,cat,category_id,tag,file:storage_path,title,desc,alt,public_url,sort_order")
+      .select("id,type,cat,category_id,tag,file:storage_path,title,desc,alt,public_url,thumb_url,sort_order")
       .eq("published", true)
       .order("sort_order", { ascending: true });
     if (error || !data) return;
@@ -130,7 +130,8 @@ async function loadRemoteGallery() {
         title: item.title,
         desc: item.desc,
         alt: item.alt,
-        public_url: item.public_url
+        public_url: item.public_url,
+        thumb_url: item.thumb_url
       };
     });
     viewerList = ITEMS;
@@ -138,7 +139,6 @@ async function loadRemoteGallery() {
     console.warn("No se pudo cargar la galería remota. Se usa el contenido local.", error);
   }
 }
-
 async function loadRemoteServices() {
   const gridMain = document.getElementById("services-grid-public");
   const gridRetiros = document.getElementById("retiros-grid-public");
@@ -259,14 +259,20 @@ async function loadRemoteStudio() {
   try {
     const { data, error } = await client
       .from("studio_items")
-      .select("id,type,title,description,alt,public_url,sort_order")
+      .select("id,type,title,description,alt,public_url,thumb_url,sort_order")
       .eq("published", true)
       .order("sort_order", { ascending: true });
     if (error || !data?.length) return;
-    media.innerHTML = data.map((item) => item.type === "video"
-      ? `<video src="${escapeHtmlPublic(item.public_url || "")}" controls playsinline preload="metadata" aria-label="${escapeHtmlPublic(item.alt || item.title)}"></video>`
-      : `<img src="${escapeHtmlPublic(item.public_url || "")}" alt="${escapeHtmlPublic(item.alt || item.title)}" loading="lazy" decoding="async">`
-    ).join("");
+    media.innerHTML = data.map((item) => {
+      if (item.type === "video") {
+        return `<video src="${escapeHtmlPublic(item.public_url || "")}" controls playsinline preload="metadata" aria-label="${escapeHtmlPublic(item.alt || item.title)}"></video>`;
+      }
+      const thumb = item.thumb_url || item.public_url || "";
+      const srcsetAttr = item.thumb_url && item.public_url
+        ? ` srcset="${escapeHtmlPublic(item.thumb_url)} 480w, ${escapeHtmlPublic(item.public_url)} 1280w" sizes="(max-width: 600px) 100vw, 420px"`
+        : "";
+      return `<img src="${escapeHtmlPublic(thumb)}"${srcsetAttr} alt="${escapeHtmlPublic(item.alt || item.title)}" loading="lazy" decoding="async">`;
+    }).join("");
   } catch (error) {
     console.warn("No se pudo cargar el contenido del Estudio.", error);
   }
@@ -446,7 +452,6 @@ document.addEventListener("click", (e) => {
     goToBooking("", item?.title || "");
   }
 });
-
 /* =========================================================
    4. FILTROS, GALERÍA Y VISOR MULTIMEDIA
    ========================================================= */
@@ -491,10 +496,10 @@ function buildCardElement(item, list, index) {
   const mediaWrap = document.createElement("div");
   mediaWrap.className = "card-media";
 
-  const src = getMediaSrc(item);
+  const fullSrc = getMediaSrc(item);
   if (item.type === "video") {
     const video = document.createElement("video");
-    video.src = src;
+    video.src = fullSrc;
     video.muted = true;
     video.playsInline = true;
     video.preload = "metadata";
@@ -506,7 +511,11 @@ function buildCardElement(item, list, index) {
     mediaWrap.appendChild(badge);
   } else {
     const img = document.createElement("img");
-    img.src = src;
+    img.src = item.thumb_url || fullSrc;
+    if (item.thumb_url && item.public_url) {
+      img.srcset = `${item.thumb_url} 480w, ${item.public_url} 1280w`;
+      img.sizes = "(max-width: 600px) 100vw, (max-width: 900px) 50vw, 280px";
+    }
     img.alt = item.alt || `${item.title} — Lu Nails Queen Necochea`;
     img.loading = "lazy";
     img.decoding = "async";
