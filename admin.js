@@ -86,6 +86,10 @@
         const p=await window.LUVariants.prepare(file,payload.type);
         summary=payload.type==="image"?"Foto: "+window.LUMedia.sizeText(p.originalBytes)+" → "+window.LUMedia.sizeText(p.finalBytes):"Video original (sin compresión): "+window.LUMedia.sizeText(p.finalBytes);
         summary+=" + miniatura/portada "+window.LUMedia.sizeText(p.thumb.size)+" (total "+window.LUMedia.sizeText(p.totalBytes)+").";
+        setStatus(status,"Archivo preparado. Confirmá la vista previa.");
+        if(!await window.LUPreview.confirmPrepared(p,payload.type)){
+          setStatus(status,"Preparación descartada. No se subió ningún archivo.");return;
+        }
         setStatus(status,summary+" Subiendo…");
         uploadAttempted=true;
         const u=await upload(bucket,p.file,payload.title);
