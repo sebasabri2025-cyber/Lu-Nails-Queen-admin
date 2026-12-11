@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><title>Prueba local del optimizador</title>
+<h1>Pruebas multimedia sin Supabase</h1><pre id="result">Ejecutando…</pre>
+<script src="../media-optimize.js"></script><script>
+(async()=>{
+ const lines=[];let failures=0;
+ async function test(name,fn){try{await fn();lines.push("OK "+name)}catch(e){failures++;lines.push("ERROR "+name+": "+e.message)}}
+ function assert(v,msg){if(!v)throw Error(msg)}
+ async function photo(w,h){const c=document.createElement("canvas");c.width=w;c.height=h;const ctx=c.getContext("2d");const data=ctx.createImageData(w,h);let seed=7;for(let i=0;i<data.data.length;i+=4){seed=(seed*1664525+1013904223)>>>0;data.data[i]=seed>>>24;data.data[i+1]=seed>>>16;data.data[i+2]=seed>>>8;data.data[i+3]=255;}ctx.putImageData(data,0,0);const b=await new Promise(r=>c.toBlob(r,"image/png"));return new File([b],"sintetica.png",{type:"image/png"})}
+ await test("PNG grande a WebP de 1600 px",async()=>{const f=await photo(2200,1400);const r=await LUMedia.prepare(f,"image");assert(r.file.type==="image/webp","MIME");assert(r.finalBytes<r.originalBytes,"reducción");const b=await createImageBitmap(r.file);try{assert(b.width===1600&&b.height===1018,"dimensiones")}finally{b.close()}lines.push("Bytes: "+r.originalBytes+" → "+r.finalBytes)});
+ await test("No ampliar foto pequeña",async()=>{const r=await LUMedia.prepare(await photo(64,32),"image");assert(r.width===64&&r.height===32,"dimensiones")});
+ await test("Rechazar foto ilegible",async()=>{let rejected=false;try{await LUMedia.prepare(new File(["no es foto"],"x.png",{type:"image/png"}),"image")}catch{rejected=true}assert(rejected,"debía fallar")});
+ await test("Video aún no comprimido",async()=>{const f=new File(["fixture"],"x.mp4",{type:"video/mp4"});const r=await LUMedia.prepare(f,"video");assert(r.file===f&&!r.optimized,"no debe fingir compresión")});
+ document.querySelector("#result").textContent=lines.join("\n")+"\nFallos: "+failures;document.body.dataset.failures=String(failures);
+})();
+</script></html>
