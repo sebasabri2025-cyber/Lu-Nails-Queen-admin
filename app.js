@@ -274,7 +274,7 @@ async function loadRemoteStudio() {
 
       if (item.type === "video") {
         return `<figure class="studio-item-card">
-          <video src="${escapeHtmlPublic(item.public_url || "")}" controls playsinline preload="metadata" aria-label="${altText}"></video>
+          <video src="${escapeHtmlPublic(item.public_url || "")}" controls playsinline preload="${item.thumb_url ? "none" : "metadata"}"${item.thumb_url ? ` poster="${escapeHtmlPublic(item.thumb_url)}"` : ""} aria-label="${altText}"></video>
           <figcaption class="studio-item-caption">${titleHtml}${descHtml}</figcaption>
         </figure>`;
       }
@@ -513,12 +513,21 @@ function buildCardElement(item, list, index) {
 
   const fullSrc = getMediaSrc(item);
   if (item.type === "video") {
-    const video = document.createElement("video");
-    video.src = fullSrc;
-    video.muted = true;
-    video.playsInline = true;
-    video.preload = "metadata";
-    mediaWrap.appendChild(video);
+    if (item.thumb_url) {
+      const poster = document.createElement("img");
+      poster.src = item.thumb_url;
+      poster.alt = item.alt || item.title || "Video";
+      poster.loading = "lazy";
+      poster.decoding = "async";
+      mediaWrap.appendChild(poster);
+    } else {
+      const video = document.createElement("video");
+      video.src = fullSrc;
+      video.muted = true;
+      video.playsInline = true;
+      video.preload = "metadata";
+      mediaWrap.appendChild(video);
+    }
 
     const badge = document.createElement("span");
     badge.className = "video-badge";
@@ -527,10 +536,6 @@ function buildCardElement(item, list, index) {
   } else {
     const img = document.createElement("img");
     img.src = item.thumb_url || fullSrc;
-    if (item.thumb_url && item.public_url) {
-      img.srcset = `${item.thumb_url} 480w, ${item.public_url} 1280w`;
-      img.sizes = "(max-width: 600px) 100vw, (max-width: 900px) 50vw, 280px";
-    }
     img.alt = item.alt || `${item.title} — Lu Nails Queen Necochea`;
     img.loading = "lazy";
     img.decoding = "async";
