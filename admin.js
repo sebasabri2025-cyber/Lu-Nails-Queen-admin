@@ -62,9 +62,56 @@
   }
 
   async function upload(bucket,file,title){
-    const path=`${new Date().getFullYear()}/${seoName(title,extOf(file))}`;
+    const extension=({"image/jpeg":"jpg","image/png":"png","image/webp":"webp","video/mp4":"mp4","video/webm":"webm"})[file.type]||extOf(file);
+    const path=`${new Date().getFullYear()}/${seoName(title,extension)}`;
     const {error}=await db.storage.from(bucket).upload(path,file,{upsert:false,contentType:file.type||undefined});
     if(error)throw error; const {data}=db.storage.from(bucket).getPublicUrl(path); return {path,url:data.publicUrl};
+  }
+
+  // Preserve both old and newly uploaded files until a separate, verified cleanup.
+  // A network failure can occur after the database has already committed.
+  async function saveMedia({form,status,bucket,table,items,id,file,payload,refresh,label}) {
+    if(form.dataset.saving==="true")return;
+    form.dataset.saving="true";
+    const controls=[...form.querySelectorAll("button,input,select,textarea")].map(el=>[el,el.disabled]);
+    controls.forEach(([el])=>el.disabled=true);
+    let uploadAttempted=false, summary="";
+    try {
+      const old=id?items.find(x=>x.id===id):null;
+      if(id&&!old)throw new Error("El contenido cambió. Cerrá y actualizá la lista.");
+      if(!file&&(!old||payload.type!==old.type))throw new Error("Elegí un archivo para el tipo de contenido.");
+      if(!payload.title)throw new Error("Escribí un título.");
+      if(file){
+        setStatus(status,"Preparando archivo en este dispositivo…");
+        const p=await window.LUMedia.prepare(file,payload.type);
+        summary=payload.type==="image"?"Foto: "+window.LUMedia.sizeText(p.originalBytes)+" → "+window.LUMedia.sizeText(p.finalBytes):"Video original (sin compresión): "+window.LUMedia.sizeText(p.finalBytes);
+        setStatus(status,summary+". Subiendo…");
+        uploadAttempted=true;
+        const u=await upload(bucket,p.file,payload.title);
+        payload.storage_path=u.path;payload.public_url=u.url;
+      }
+      let q;
+      if(id){
+        q=db.from(table).update(payload).eq("id",id);
+        q=old.updated_at==null?q.is("updated_at",null):q.eq("updated_at",old.updated_at);
+      }else{
+        q=db.from(table).insert({...payload,published:true,sort_order:items.length});
+      }
+      const r=await q.select("id").single();
+      if(r.error||!r.data?.id)throw new Error(r.error?.message||"No se confirmó el guardado. Actualizá antes de reintentar.");
+      form.closest("dialog").close();
+      await refresh();
+      setStatus($("#global-status"),label+" actualizado."+ (summary?" "+summary:""),"ok");
+    } catch(err) {
+      setStatus(status,(err?.message||"No se pudo guardar.")+(uploadAttempted?" No se borró el archivo anterior; verificá la lista antes de reintentar.":""),"error");
+    } finally {
+      controls.forEach(([el,disabled])=>el.disabled=disabled);
+      delete form.dataset.saving;
+    }
+  }
+  for(const name of ["gallery","studio"]){
+    const dialog=$("#"+name+"-dialog");
+    dialog.addEventListener("cancel",e=>{if($("#"+name+"-form").dataset.saving==="true")e.preventDefault();});
   }
 
   function openGallery(item=null){
@@ -75,7 +122,13 @@
   }
   const autoAlt=t=>t?`${t} en uñas en Necochea`:"";
   $("#gallery-title").addEventListener("input",()=>{if(!$("#gallery-id").value||!$("#gallery-alt").value)$("#gallery-alt").value=autoAlt($("#gallery-title").value.trim())});
-  $("#gallery-form").addEventListener("submit",async e=>{e.preventDefault();const st=$("#gallery-status");setStatus(st,"Guardando…");try{const id=$("#gallery-id").value,file=$("#gallery-file").files[0],cat=categories.find(c=>c.id===$("#gallery-cat").value),payload={type:$("#gallery-type").value,category_id:$("#gallery-cat").value,cat:cat?.name||"",tag:$("#gallery-tag").value.trim(),title:$("#gallery-title").value.trim(),desc:$("#gallery-desc").value.trim(),alt:autoAlt($("#gallery-title").value.trim()),updated_at:new Date().toISOString()};if(file){const u=await upload("gallery",file,payload.title);payload.storage_path=u.path;payload.public_url=u.url}if(id){const old=gallery.find(x=>x.id===id);if(file&&old?.storage_path)await db.storage.from("gallery").remove([old.storage_path]);const {error}=await db.from("gallery_items").update(payload).eq("id",id);if(error)throw error}else{payload.published=true;payload.sort_order=gallery.length;const {error}=await db.from("gallery_items").insert(payload);if(error)throw error}$("#gallery-dialog").close();await loadGallery();setStatus($("#global-status"),"Galería actualizada.","ok")}catch(err){setStatus(st,err.message,"error")}});
+  $("#gallery-form").addEventListener("submit",async e=>{
+    e.preventDefault();
+    const id=$("#gallery-id").value,file=$("#gallery-file").files[0],cat=categories.find(c=>c.id===$("#gallery-cat").value);
+    if(!cat){setStatus($("#gallery-status"),"Elegí una categoría válida.","error");return;}
+    const payload={type:$("#gallery-type").value,category_id:cat.id,cat:cat.name,tag:$("#gallery-tag").value.trim(),title:$("#gallery-title").value.trim(),desc:$("#gallery-desc").value.trim(),alt:autoAlt($("#gallery-title").value.trim()),updated_at:new Date().toISOString()};
+    await saveMedia({form:e.currentTarget,status:$("#gallery-status"),bucket:"gallery",table:"gallery_items",items:gallery,id,file,payload,refresh:loadGallery,label:"Galería"});
+  });
 
   async function loadServices(){const {data,error}=await db.from("services").select("*").order("sort_order").order("created_at");if(error)return setStatus($("#global-status"),`Servicios: ${error.message}`,"error");services=data||[];renderServices()}
   function renderServices(){const el=$("#services-list");el.innerHTML=services.length?services.map((s,i)=>`<article class="service-admin-card"><div><span class="pill">${esc(s.short_label||'Servicio')}</span><h3>${esc(s.name)}</h3><p>${esc(s.description)}</p><strong>${esc(s.price_text||formatPrice(s.price,s.currency))}</strong><p><small>${s.published?'Publicado':'Oculto'}</small></p></div><div class="card-actions"><button class="btn ghost small" data-service-up="${s.id}" ${i===0?'disabled':''}>↑</button><button class="btn ghost small" data-service-down="${s.id}" ${i===services.length-1?'disabled':''}>↓</button><button class="btn ghost small" data-service-edit="${s.id}">Editar</button><button class="btn ghost small" data-service-toggle="${s.id}">${s.published?'Ocultar':'Publicar'}</button><button class="btn danger small" data-service-delete="${s.id}">Eliminar</button></div></article>`).join(""):`<div class="review-empty">No hay servicios cargados.</div>`}
@@ -87,7 +140,12 @@
   function renderStudio(){const el=$("#studio-list");el.innerHTML=studio.length?studio.map((x,i)=>{const media=x.type==='video'?`<video src="${esc(x.public_url||'')}" muted preload="metadata"></video>`:`<img src="${esc(x.public_url||'')}" alt="${esc(x.alt||x.title)}" loading="lazy">`;return `<article class="gallery-card"><div class="gallery-thumb">${media}</div><div class="gallery-info"><span class="pill">${esc(x.type)}</span><h3>${esc(x.title)}</h3><p>${esc(x.description)}</p><p><small>${x.published?'Publicado':'Oculto'}</small></p></div><div class="card-actions"><button class="btn ghost small" data-studio-up="${x.id}" ${i===0?'disabled':''}>↑</button><button class="btn ghost small" data-studio-down="${x.id}" ${i===studio.length-1?'disabled':''}>↓</button><button class="btn ghost small" data-studio-edit="${x.id}">Editar</button><button class="btn ghost small" data-studio-toggle="${x.id}">${x.published?'Ocultar':'Publicar'}</button><button class="btn danger small" data-studio-delete="${x.id}">Eliminar</button></div></article>`}).join(""):`<div class="review-empty">No hay contenido del Estudio.</div>`}
   function openStudio(x=null){$("#studio-dialog-title").textContent=x?"Editar contenido":"Nuevo contenido";$("#studio-id").value=x?.id||"";$("#studio-type").value=x?.type||"image";$("#studio-item-title").value=x?.title||"";$("#studio-item-desc").value=x?.description||"";$("#studio-item-alt").value=x?.alt||autoAlt(x?.title||"");$("#studio-file").value="";$("#studio-dialog").showModal()}
   $("#studio-item-title").addEventListener("input",()=>$("#studio-item-alt").value=autoAlt($("#studio-item-title").value.trim()));
-  $("#studio-form").addEventListener("submit",async e=>{e.preventDefault();const st=$("#studio-status"),id=$("#studio-id").value;try{const file=$("#studio-file").files[0],payload={type:$("#studio-type").value,title:$("#studio-item-title").value.trim(),description:$("#studio-item-desc").value.trim(),alt:autoAlt($("#studio-item-title").value.trim()),updated_at:new Date().toISOString()};if(file){const u=await upload("studio",file,payload.title);payload.storage_path=u.path;payload.public_url=u.url}if(id){const old=studio.find(x=>x.id===id);if(file&&old?.storage_path)await db.storage.from("studio").remove([old.storage_path]);const r=await db.from("studio_items").update(payload).eq("id",id);if(r.error)throw r.error}else{const r=await db.from("studio_items").insert({...payload,published:true,sort_order:studio.length});if(r.error)throw r.error}$("#studio-dialog").close();await loadStudio();setStatus($("#global-status"),"Estudio actualizado.","ok")}catch(err){setStatus(st,err.message,"error")}});
+  $("#studio-form").addEventListener("submit",async e=>{
+    e.preventDefault();
+    const id=$("#studio-id").value,file=$("#studio-file").files[0];
+    const payload={type:$("#studio-type").value,title:$("#studio-item-title").value.trim(),description:$("#studio-item-desc").value.trim(),alt:autoAlt($("#studio-item-title").value.trim()),updated_at:new Date().toISOString()};
+    await saveMedia({form:e.currentTarget,status:$("#studio-status"),bucket:"studio",table:"studio_items",items:studio,id,file,payload,refresh:loadStudio,label:"Estudio"});
+  });
 
   async function loadSettings(){const {data,error}=await db.from("site_settings").select("key,value");if(error)return setStatus($("#global-status"),`Configuración: ${error.message}`,"error");const m=Object.fromEntries((data||[]).map(x=>[x.key,x.value]));const c=m.contact||{},h=m.hours||{},a=m.announcement||{},p=m.promotion||{},s=m.studio||{};$("#set-whatsapp").value=c.whatsapp||"";$("#set-instagram").value=c.instagram||"";Object.keys(h).forEach(k=>{const el=$("#set-${k}");if(el)el.value=h[k]||""});$("#set-announcement-enabled").value=String(Boolean(a.enabled));$("#set-announcement-text").value=a.text||"";$("#set-promotion-enabled").value=String(Boolean(p.enabled));$("#set-promotion-title").value=p.title||"";$("#set-promotion-text").value=p.text||"";$("#set-promotion-until").value=p.until||"";$("#studio-title").value=s.title||"";$("#studio-address").value=s.address||"";$("#studio-text").value=s.text||""}
   async function saveSetting(key,value){const r=await db.from("site_settings").upsert({key,value,updated_at:new Date().toISOString()});if(r.error)throw r.error}
